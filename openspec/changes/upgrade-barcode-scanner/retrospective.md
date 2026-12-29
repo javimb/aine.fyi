@@ -81,11 +81,11 @@ a2b63da chore(plan): check off commit steps
 
 ## 6. Promote candidates → long-term learning
 
-- [ ] 🟡 **Verify a third-party dependency's real API surface (option placement, enum values) against the installed package — and make test mocks mirror that real surface** → **Promote to config** (`operations.apply.guidance` in `openspec/config.yaml`)
+- [ ] ⏸ deferred 🟡 **Verify a third-party dependency's real API surface (option placement, enum values) against the installed package — and make test mocks mirror that real surface** → **Promote to config** (`operations.apply.guidance` in `openspec/config.yaml`)
 
   > **Why**: The plan's hook snippet and its own tests were mutually consistent but wrong against `html5-qrcode@2.3.9` (constructor-only `formatsToSupport`; falsy-first-arg throw), and the mock (`EAN_13: 1` vs real `9`) masked the mismatch — costing an extra fix round.
   > **How to apply**: When a plan encodes exact code for an unfamiliar dependency, an implementer should read the installed package's `.d.ts`/source before transcribing, and mocks should use the real enum/constant values so tests fail on wrong-library usage.
 
-- [ ] 📌 **Check off every `- [ ]` under a task heading, including the `**Commit:**` marker lines** → **Promote to memory** (type: feedback)
+- [x] ✅ applied 📌 **Check off every `- [ ]` under a task heading, including the `**Commit:**` marker lines** → **Promote to memory** (type: feedback)
   > **Why**: This repo's `openspec/config.yaml` `rules.tasks[1]` makes each "Commit: <summary>" a checkbox task; I flipped only the `**Step:**` boxes and left 3 commit checkboxes stale, needing a follow-up `chore(plan)` commit.
   > **How to apply**: When flipping task checkboxes after review, also flip any `**Commit:**` line under that `## Task` heading in the same `chore(plan): check off` commit.
