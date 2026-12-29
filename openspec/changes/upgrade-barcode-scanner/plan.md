@@ -249,7 +249,7 @@ Expected: exit 0.
 
 - Consumes: `SCANNER_CONTAINER_ID`, `useBarcodeScanner(containerId, options)` from Task 2.
 
-- [ ] **Step 1: Add the failing wiring test.**
+- [x] **Step 1: Add the failing wiring test.**
 
 In `src/components/search-bar.test.tsx`, in the "opens ScannerOverlay when scan button is tapped" case, capture the hook's first argument and assert the id:
 
@@ -272,12 +272,12 @@ vi.doMock("@/hooks/use-barcode-scanner", () => ({
 expect(capturedArg).toBe("barcode-scanner-container");
 ```
 
-- [ ] **Step 2: Run to confirm RED.**
+- [x] **Step 2: Run to confirm RED.**
 
 Run: `npx vitest run src/components/search-bar.test.tsx`
 Expected: FAIL — `capturedArg` is a ref object, not the id string.
 
-- [ ] **Step 3: Update `scanner-overlay.tsx`, `scanner-overlay.test.tsx`, `search-bar.tsx`, and `package.json`.**
+- [x] **Step 3: Update `scanner-overlay.tsx`, `scanner-overlay.test.tsx`, `search-bar.tsx`, and `package.json`.**
 
 In `scanner-overlay.tsx`: remove `containerRef` from `ScannerOverlayProps` and its destructuring; change the scan container div from `ref={containerRef}` to `id={SCANNER_CONTAINER_ID}` (import `SCANNER_CONTAINER_ID` from `@/hooks/use-barcode-scanner`). The left-over `[&>canvas]` Tailwind selectors are now dead (html5-qrcode injects only a `<video>`); removing them is optional.
 
@@ -289,12 +289,12 @@ In `package.json`: remove `"@ericblade/quagga2"` from `dependencies`.
 
 `No new test for the package.json removal: deleting the now-unused dependency changes no behavior; verified by the full test/build below.`
 
-- [ ] **Step 4: Run component tests GREEN and install.**
+- [x] **Step 4: Run component tests GREEN and install.**
 
 Run: `npx vitest run src/components/search-bar.test.tsx src/components/scanner-overlay.test.tsx` then `npm install`
 Expected: component tests PASS; `package-lock.json` drops `@ericblade/quagga2`.
 
-- [ ] **Step 5: Full verification.**
+- [x] **Step 5: Full verification.**
 
 Run: `npm run test:coverage` and `npm run build` and `npm run lint`
 Expected: all exit 0; coverage does not decrease from baseline.
