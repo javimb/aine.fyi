@@ -68,10 +68,12 @@ export default function ScannerOverlay({
       aria-label={t("scannerTitle")}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black"
     >
-      <div
-        id={SCANNER_CONTAINER_ID}
-        className="absolute inset-0 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
-      />
+      <div className="absolute inset-0">
+        <div
+          id={SCANNER_CONTAINER_ID}
+          className="h-full w-full [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
+        />
+      </div>
 
       <div
         ref={flashRef}
