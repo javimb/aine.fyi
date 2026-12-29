@@ -54,7 +54,7 @@ Expected: exit 0; `package-lock.json` now includes `html5-qrcode`.
 Run: `npm run build`
 Expected: exit 0.
 
-- [ ] **Commit:** `chore(deps): add html5-qrcode`
+- [x] **Commit:** `chore(deps): add html5-qrcode`
 
 ---
 
@@ -231,7 +231,7 @@ Expected: PASS, all cases green.
 Run: `npm run lint` and `npx tsc --noEmit`
 Expected: exit 0.
 
-- [ ] **Commit:** `feat(scanner): replace quagga2 with html5-qrcode`
+- [x] **Commit:** `feat(scanner): replace quagga2 with html5-qrcode`
 
 ---
 
@@ -299,7 +299,7 @@ Expected: component tests PASS; `package-lock.json` drops `@ericblade/quagga2`.
 Run: `npm run test:coverage` and `npm run build` and `npm run lint`
 Expected: all exit 0; coverage does not decrease from baseline.
 
-- [ ] **Commit:** `refactor(scanner): bind overlay container by id and drop quagga2`
+- [x] **Commit:** `refactor(scanner): bind overlay container by id and drop quagga2`
 
 ---
 
