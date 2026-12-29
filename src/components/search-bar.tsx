@@ -9,7 +9,10 @@ import EmptyResults from "@/components/empty-results";
 import { detectQueryType, extractCnFromEan13 } from "@/lib/query-detection";
 import BarcodeScannerButton from "@/components/barcode-scanner-button";
 import ScannerOverlay from "@/components/scanner-overlay";
-import { useBarcodeScanner } from "@/hooks/use-barcode-scanner";
+import {
+  useBarcodeScanner,
+  SCANNER_CONTAINER_ID,
+} from "@/hooks/use-barcode-scanner";
 
 export interface SearchResult {
   nombre: string;
@@ -34,7 +37,6 @@ export default function SearchBar() {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const scannerContainerRef = useRef<HTMLDivElement>(null);
 
   const searchWithQuery = useCallback(
     async (rawQuery: string) => {
@@ -120,7 +122,7 @@ export default function SearchBar() {
     error: scannerError,
     startScanning,
     stopScanning,
-  } = useBarcodeScanner("barcode-scanner-container", {
+  } = useBarcodeScanner(SCANNER_CONTAINER_ID, {
     onDetected: handleBarcodeDetected,
   });
 
@@ -169,7 +171,6 @@ export default function SearchBar() {
         error={scannerError}
         startScanning={startScanning}
         stopScanning={stopScanning}
-        containerRef={scannerContainerRef}
       />
 
       {error && (

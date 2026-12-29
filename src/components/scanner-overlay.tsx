@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SCANNER_CONTAINER_ID } from "@/hooks/use-barcode-scanner";
 
 interface ScannerOverlayProps {
   open: boolean;
@@ -13,7 +14,6 @@ interface ScannerOverlayProps {
   error: string | null;
   startScanning: () => void;
   stopScanning: () => void;
-  containerRef: React.RefObject<HTMLDivElement | null>;
 }
 
 export default function ScannerOverlay({
@@ -24,7 +24,6 @@ export default function ScannerOverlay({
   error,
   startScanning,
   stopScanning,
-  containerRef,
 }: ScannerOverlayProps) {
   const t = useTranslations("search");
   const flashRef = useRef<HTMLDivElement>(null);
@@ -70,8 +69,8 @@ export default function ScannerOverlay({
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black"
     >
       <div
-        ref={containerRef}
-        className="absolute inset-0 [&>video]:h-full [&>video]:w-full [&>video]:object-cover [&>canvas]:absolute [&>canvas]:left-0 [&>canvas]:top-0 [&>canvas]:h-full [&>canvas]:w-full"
+        id={SCANNER_CONTAINER_ID}
+        className="absolute inset-0 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
       />
 
       <div
