@@ -24,6 +24,13 @@ interface UseBarcodeScannerReturn {
   stopScanning: () => void;
 }
 
+export const SCANNER_CONTAINER_ID = "barcode-scanner-container";
+
+interface ScannerHandle {
+  stop: () => Promise<void>;
+  clear: () => void;
+}
+
 const emptySubscribe = () => () => {};
 
 function getIsSupportedSnapshot() {
@@ -37,7 +44,7 @@ function getServerSnapshot() {
 }
 
 export function useBarcodeScanner(
-  containerRef?: React.RefObject<HTMLDivElement | null>,
+  containerId: string,
   options?: UseBarcodeScannerOptions,
 ): UseBarcodeScannerReturn {
   const isSupported = useSyncExternalStore(
@@ -50,127 +57,94 @@ export function useBarcodeScanner(
   const [lastDetected, setLastDetected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const streamRef = useRef<MediaStream | null>(null);
-  const quaggaRef = useRef<{
-    stop: () => void;
-    offDetected: () => void;
-  } | null>(null);
+  const scannerRef = useRef<ScannerHandle | null>(null);
   const confirmCountRef = useRef(0);
   const confirmCodeRef = useRef<string | null>(null);
   const onDetectedRef = useRef(options?.onDetected);
   const confirmationThresholdRef = useRef(options?.confirmationThreshold ?? 3);
+
   useEffect(() => {
     onDetectedRef.current = options?.onDetected;
     confirmationThresholdRef.current = options?.confirmationThreshold ?? 3;
   });
 
-  const releaseTracks = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
+  const stopScanning = useCallback(async () => {
+    setIsScanning(false);
+    const scanner = scannerRef.current;
+    scannerRef.current = null;
+    if (!scanner) return;
+    try {
+      await scanner.stop();
+    } catch {
+      /* ignore teardown errors */
+    }
+    try {
+      scanner.clear();
+    } catch {
+      /* ignore teardown errors */
     }
   }, []);
 
-  const stopScanning = useCallback(() => {
-    setIsScanning(false);
-    if (quaggaRef.current) {
-      try {
-        quaggaRef.current.stop();
-      } catch {}
-      quaggaRef.current = null;
-    }
-    const target = containerRef?.current ?? document.body;
-    target.querySelectorAll("video, canvas").forEach((el) => el.remove());
-    releaseTracks();
-  }, [releaseTracks, containerRef]);
-
   const startScanning = useCallback(async () => {
     if (!isSupported) return;
-
     setError(null);
     setLastDetected(null);
     confirmCountRef.current = 0;
     confirmCodeRef.current = null;
+
+    const { Html5Qrcode, Html5QrcodeSupportedFormats } =
+      await import("html5-qrcode");
+    const scanner = new Html5Qrcode(containerId, {
+      formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13],
+      verbose: false,
+    });
+    scannerRef.current = scanner;
 
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(
       navigator.userAgent,
     );
     const videoConstraints: MediaTrackConstraints = isMobile
       ? { facingMode: "environment" }
-      : (true as unknown as MediaTrackConstraints);
-    const constraints: MediaStreamConstraints = isMobile
-      ? { video: { facingMode: "environment" } }
-      : { video: true };
-
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia(constraints);
-    } catch {
-      setError("permission_denied");
-      return;
-    }
-
-    streamRef.current = stream;
+      : {};
 
     try {
-      const Quagga = (await import("@ericblade/quagga2")).default;
-      quaggaRef.current = Quagga;
-
-      const target = containerRef?.current ?? document.body;
-      await new Promise<void>((resolve, reject) => {
-        Quagga.init(
-          {
-            inputStream: {
-              type: "LiveStream",
-              target,
-              constraints: videoConstraints,
-            },
-            decoder: {
-              readers: ["ean_reader"],
-            },
-            locate: true,
-            frequency: 10,
-          },
-          (err?: unknown) => {
-            if (err) reject(err);
-            else resolve();
-          },
-        );
-      });
-
-      Quagga.start();
+      // `cameraIdOrConfig` must be truthy; the actual facing-mode selection is
+      // driven by `videoConstraints` in the camera-scan config below.
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, videoConstraints },
+        (decodedText: string) => {
+          const code = decodedText;
+          if (!/^\d{13}$/.test(code)) return;
+          if (!validateBarcodeEAN13(code)) return;
+          if (confirmCodeRef.current === code) confirmCountRef.current += 1;
+          else {
+            confirmCodeRef.current = code;
+            confirmCountRef.current = 1;
+          }
+          if (confirmCountRef.current < confirmationThresholdRef.current)
+            return;
+          setLastDetected(code);
+          onDetectedRef.current?.(code);
+          void stopScanning();
+        },
+        () => {
+          /* per-frame decode miss; ignore */
+        },
+      );
       setIsScanning(true);
-
-      Quagga.onDetected((result: { codeResult: { code: string | null } }) => {
-        const code = result.codeResult.code;
-        if (!code || !/^\d{13}$/.test(code)) return;
-        if (!validateBarcodeEAN13(code)) return;
-
-        if (confirmCodeRef.current === code) {
-          confirmCountRef.current += 1;
-        } else {
-          confirmCodeRef.current = code;
-          confirmCountRef.current = 1;
-        }
-
-        const threshold = confirmationThresholdRef.current;
-        if (confirmCountRef.current < threshold) return;
-
-        setLastDetected(code);
-        onDetectedRef.current?.(code);
-        stopScanning();
-      });
     } catch {
       setError("permission_denied");
-      releaseTracks();
+      void stopScanning();
     }
-  }, [isSupported, stopScanning, releaseTracks, containerRef]);
+  }, [isSupported, containerId, stopScanning]);
 
-  useEffect(() => {
-    return () => {
-      releaseTracks();
-    };
-  }, [releaseTracks]);
+  useEffect(
+    () => () => {
+      void stopScanning();
+    },
+    [stopScanning],
+  );
 
   return {
     isSupported,

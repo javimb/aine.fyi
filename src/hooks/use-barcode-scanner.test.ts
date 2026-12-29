@@ -1,30 +1,36 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 
+const Html5QrcodeSupportedFormats = { EAN_13: 1 };
+
 describe("useBarcodeScanner", () => {
-  let mockQuagga: {
-    init: ReturnType<typeof vi.fn>;
+  let mockScanner: {
     start: ReturnType<typeof vi.fn>;
     stop: ReturnType<typeof vi.fn>;
-    offDetected: ReturnType<typeof vi.fn>;
-    onDetected: ReturnType<typeof vi.fn>;
+    clear: ReturnType<typeof vi.fn>;
   };
+  const Html5Qrcode = vi.fn(() => mockScanner);
   let originalMediaDevices: PropertyDescriptor | undefined;
+  let originalUserAgent: PropertyDescriptor | undefined;
 
   beforeEach(() => {
     vi.resetModules();
-    mockQuagga = {
-      init: vi.fn(),
-      start: vi.fn(),
-      stop: vi.fn(),
-      offDetected: vi.fn(),
-      onDetected: vi.fn(),
+    mockScanner = {
+      start: vi.fn().mockResolvedValue(undefined),
+      stop: vi.fn().mockResolvedValue(undefined),
+      clear: vi.fn(),
     };
 
     originalMediaDevices = Object.getOwnPropertyDescriptor(
       navigator,
       "mediaDevices",
     );
+    originalUserAgent = Object.getOwnPropertyDescriptor(navigator, "userAgent");
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: vi.fn() },
+      writable: true,
+      configurable: true,
+    });
   });
 
   afterEach(() => {
@@ -35,33 +41,12 @@ describe("useBarcodeScanner", () => {
     } else {
       delete (navigator as unknown as Record<string, unknown>).mediaDevices;
     }
+    if (originalUserAgent) {
+      Object.defineProperty(navigator, "userAgent", originalUserAgent);
+    } else {
+      delete (navigator as unknown as Record<string, unknown>).userAgent;
+    }
   });
-
-  function mockGetUserMedia(resolution: "resolve" | "reject" = "resolve") {
-    const trackStopSpy = vi.fn();
-    const stream = {
-      getTracks: () => [{ stop: trackStopSpy } as unknown as MediaStreamTrack],
-      getVideoTracks: () =>
-        [{ stop: trackStopSpy }] as unknown as MediaStreamTrack[],
-    };
-
-    const getUserMedia =
-      resolution === "resolve"
-        ? vi.fn().mockResolvedValue(stream)
-        : vi
-            .fn()
-            .mockRejectedValue(
-              new DOMException("Permission denied", "NotAllowedError"),
-            );
-
-    Object.defineProperty(navigator, "mediaDevices", {
-      value: { getUserMedia },
-      writable: true,
-      configurable: true,
-    });
-
-    return { stream, getUserMedia, trackStopSpy };
-  }
 
   function mockNoGetUserMedia() {
     Object.defineProperty(navigator, "mediaDevices", {
@@ -71,30 +56,43 @@ describe("useBarcodeScanner", () => {
     });
   }
 
-  async function setupQuaggaMock() {
-    vi.doMock("@ericblade/quagga2", () => ({
-      default: mockQuagga,
+  function setUserAgent(userAgent: string) {
+    Object.defineProperty(navigator, "userAgent", {
+      value: userAgent,
+      configurable: true,
+    });
+  }
+
+  async function setupScannerMock(options?: {
+    onDetected?: (code: string) => void;
+    confirmationThreshold?: number;
+  }) {
+    vi.doMock("html5-qrcode", () => ({
+      Html5Qrcode,
+      Html5QrcodeSupportedFormats,
     }));
 
-    mockQuagga.init.mockImplementation(
-      (_config: unknown, callback: (err?: unknown) => void) => {
-        callback();
-      },
-    );
-
     const { useBarcodeScanner } = await import("./use-barcode-scanner");
-    return renderHook(() => useBarcodeScanner());
+    return renderHook(() => useBarcodeScanner("test-container", options));
+  }
+
+  function invokeDetection(code: string, callIndex = 0) {
+    const onSuccess = mockScanner.start.mock.calls[callIndex][2] as (
+      t: string,
+    ) => void;
+    act(() => onSuccess(code));
   }
 
   it("returns isSupported=false when getUserMedia is unavailable", async () => {
     mockNoGetUserMedia();
 
-    vi.doMock("@ericblade/quagga2", () => ({
-      default: mockQuagga,
+    vi.doMock("html5-qrcode", () => ({
+      Html5Qrcode,
+      Html5QrcodeSupportedFormats,
     }));
 
     const { useBarcodeScanner } = await import("./use-barcode-scanner");
-    const { result } = renderHook(() => useBarcodeScanner());
+    const { result } = renderHook(() => useBarcodeScanner("test-container"));
 
     await waitFor(() => {
       expect(result.current.isSupported).toBe(false);
@@ -102,9 +100,7 @@ describe("useBarcodeScanner", () => {
   });
 
   it("sets isScanning=true after startScanning succeeds", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
@@ -115,108 +111,69 @@ describe("useBarcodeScanner", () => {
   });
 
   it("sets lastDetected on valid 13-digit barcode and stops scanning", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
+    invokeDetection("8470006543214");
+    invokeDetection("8470006543214");
 
     expect(result.current.lastDetected).toBe("8470006543214");
     expect(result.current.isScanning).toBe(false);
   });
 
   it("ignores detection of non-13-digit codes", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "12345" } });
-    });
+    invokeDetection("12345");
 
     expect(result.current.lastDetected).toBeNull();
   });
 
   it("ignores a 13-digit code that fails EAN-13 checksum validation", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
-
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543219" } });
-    });
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543219" } });
-    });
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543219" } });
-    });
+    invokeDetection("8470006543219");
+    invokeDetection("8470006543219");
+    invokeDetection("8470006543219");
 
     expect(result.current.lastDetected).toBeNull();
     expect(result.current.isScanning).toBe(true);
   });
 
   it("does not confirm a code until N consecutive identical detections", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
-
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
     expect(result.current.lastDetected).toBeNull();
 
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
     expect(result.current.lastDetected).toBeNull();
 
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
     expect(result.current.lastDetected).toBe("8470006543214");
     expect(result.current.isScanning).toBe(false);
   });
 
   it("sets error state when camera permission is denied", async () => {
-    mockGetUserMedia("reject");
+    mockScanner.start.mockRejectedValueOnce(new Error("NotAllowedError"));
 
-    vi.doMock("@ericblade/quagga2", () => ({
-      default: mockQuagga,
-    }));
-
-    const { useBarcodeScanner } = await import("./use-barcode-scanner");
-    const { result } = renderHook(() => useBarcodeScanner());
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
@@ -226,28 +183,24 @@ describe("useBarcodeScanner", () => {
     expect(result.current.isScanning).toBe(false);
   });
 
-  it("stops QuaggaJS and releases camera tracks on stopScanning", async () => {
-    const { trackStopSpy } = mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+  it("stops and clears html5-qrcode on stopScanning", async () => {
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    act(() => {
-      result.current.stopScanning();
+    await act(async () => {
+      await result.current.stopScanning();
     });
 
-    expect(mockQuagga.stop).toHaveBeenCalled();
-    expect(trackStopSpy).toHaveBeenCalled();
+    expect(mockScanner.stop).toHaveBeenCalled();
+    expect(mockScanner.clear).toHaveBeenCalled();
     expect(result.current.isScanning).toBe(false);
   });
 
-  it("stops camera tracks on unmount", async () => {
-    const { trackStopSpy } = mockGetUserMedia("resolve");
-
-    const { result, unmount } = await setupQuaggaMock();
+  it("stops and clears html5-qrcode on unmount", async () => {
+    const { result, unmount } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
@@ -255,145 +208,132 @@ describe("useBarcodeScanner", () => {
 
     unmount();
 
-    expect(trackStopSpy).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockScanner.stop).toHaveBeenCalled();
+      expect(mockScanner.clear).toHaveBeenCalled();
+    });
   });
 
   it("calls onDetected callback when a barcode is detected", async () => {
-    mockGetUserMedia("resolve");
-
     const onDetected = vi.fn();
 
-    vi.doMock("@ericblade/quagga2", () => ({
-      default: mockQuagga,
-    }));
-
-    mockQuagga.init.mockImplementation(
-      (_config: unknown, callback: (err?: unknown) => void) => {
-        callback();
-      },
-    );
-
-    const { useBarcodeScanner } = await import("./use-barcode-scanner");
-    const { result } = renderHook(() =>
-      useBarcodeScanner(undefined, { onDetected }),
-    );
+    const { result } = await setupScannerMock({ onDetected });
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
+    invokeDetection("8470006543214");
+    invokeDetection("8470006543214");
 
     expect(onDetected).toHaveBeenCalledWith("8470006543214");
     expect(result.current.lastDetected).toBe("8470006543214");
   });
 
   it("resets confirmation counter when a different code is detected mid-sequence", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
+    invokeDetection("8470006543214");
 
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
-
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "5901234123457" } });
-    });
+    invokeDetection("5901234123457");
     expect(result.current.lastDetected).toBeNull();
 
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "5901234123457" } });
-    });
+    invokeDetection("5901234123457");
     expect(result.current.lastDetected).toBeNull();
 
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "5901234123457" } });
-    });
+    invokeDetection("5901234123457");
     expect(result.current.lastDetected).toBe("5901234123457");
   });
 
   it("supports a custom confirmation threshold", async () => {
-    mockGetUserMedia("resolve");
-
-    vi.doMock("@ericblade/quagga2", () => ({
-      default: mockQuagga,
-    }));
-
-    mockQuagga.init.mockImplementation(
-      (_config: unknown, callback: (err?: unknown) => void) => {
-        callback();
-      },
-    );
-
-    const { useBarcodeScanner } = await import("./use-barcode-scanner");
-    const { result } = renderHook(() =>
-      useBarcodeScanner(undefined, { confirmationThreshold: 2 }),
-    );
+    const { result } = await setupScannerMock({ confirmationThreshold: 2 });
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const onDetectedCb = mockQuagga.onDetected.mock.calls[0][0];
-
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
     expect(result.current.lastDetected).toBeNull();
 
-    await act(async () => {
-      onDetectedCb({ codeResult: { code: "8470006543214" } });
-    });
+    invokeDetection("8470006543214");
     expect(result.current.lastDetected).toBe("8470006543214");
   });
 
   it("resets confirmation state on new scan session", async () => {
-    mockGetUserMedia("resolve");
-
-    const { result } = await setupQuaggaMock();
+    const { result } = await setupScannerMock();
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const firstCb = mockQuagga.onDetected.mock.calls[0][0];
+    const firstCb = mockScanner.start.mock.calls[0][2] as (t: string) => void;
+    act(() => firstCb("8470006543214"));
 
     await act(async () => {
-      firstCb({ codeResult: { code: "8470006543214" } });
-    });
-
-    await act(async () => {
-      result.current.stopScanning();
+      await result.current.stopScanning();
     });
 
     await act(async () => {
       await result.current.startScanning();
     });
 
-    const secondCb =
-      mockQuagga.onDetected.mock.calls[
-        mockQuagga.onDetected.mock.calls.length - 1
-      ][0];
+    const secondCb = mockScanner.start.mock.calls[
+      mockScanner.start.mock.calls.length - 1
+    ][2] as (t: string) => void;
 
-    await act(async () => {
-      secondCb({ codeResult: { code: "8470006543214" } });
-    });
+    act(() => secondCb("8470006543214"));
     expect(result.current.lastDetected).toBeNull();
+  });
+
+  it("starts html5-qrcode with EAN_13 format", async () => {
+    const { result } = await setupScannerMock();
+
+    await act(async () => {
+      await result.current.startScanning();
+    });
+
+    expect(Html5Qrcode).toHaveBeenCalledWith(
+      "test-container",
+      expect.objectContaining({ formatsToSupport: [1] }), // EAN_13
+    );
+
+    expect(mockScanner.start).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ fps: 10 }),
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it("uses rear camera on mobile and default on desktop", async () => {
+    setUserAgent(
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    );
+
+    const mobile = await setupScannerMock();
+    await act(async () => {
+      await mobile.result.current.startScanning();
+    });
+    expect(mockScanner.start.mock.calls[0][1].videoConstraints).toEqual({
+      facingMode: "environment",
+    });
+
+    setUserAgent(
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    );
+
+    const desktop = await setupScannerMock();
+    await act(async () => {
+      await desktop.result.current.startScanning();
+    });
+    expect(
+      mockScanner.start.mock.calls[mockScanner.start.mock.calls.length - 1][1]
+        .videoConstraints,
+    ).toEqual({});
   });
 });

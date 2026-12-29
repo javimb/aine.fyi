@@ -120,7 +120,7 @@ export default function SearchBar() {
     error: scannerError,
     startScanning,
     stopScanning,
-  } = useBarcodeScanner(scannerContainerRef, {
+  } = useBarcodeScanner("barcode-scanner-container", {
     onDetected: handleBarcodeDetected,
   });
 
