@@ -199,6 +199,42 @@ describe("useBarcodeScanner", () => {
     expect(result.current.isScanning).toBe(false);
   });
 
+  it("does not go live when stopped while start is still in flight", async () => {
+    let resolveStart!: () => void;
+    mockScanner.start.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveStart = resolve;
+        }),
+    );
+
+    const { result } = await setupScannerMock();
+
+    let startPromise!: Promise<void>;
+    act(() => {
+      startPromise = result.current.startScanning();
+    });
+
+    await waitFor(() => {
+      expect(mockScanner.start).toHaveBeenCalled();
+    });
+
+    await act(async () => {
+      await result.current.stopScanning();
+    });
+
+    act(() => {
+      resolveStart();
+    });
+    await act(async () => {
+      await startPromise;
+    });
+
+    expect(result.current.isScanning).toBe(false);
+    expect(mockScanner.stop).toHaveBeenCalled();
+    expect(mockScanner.clear).toHaveBeenCalled();
+  });
+
   it("stops and clears html5-qrcode on unmount", async () => {
     const { result, unmount } = await setupScannerMock();
 

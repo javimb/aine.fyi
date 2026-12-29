@@ -58,6 +58,7 @@ export function useBarcodeScanner(
   const [error, setError] = useState<string | null>(null);
 
   const scannerRef = useRef<ScannerHandle | null>(null);
+  const sessionRef = useRef(0);
   const confirmCountRef = useRef(0);
   const confirmCodeRef = useRef<string | null>(null);
   const onDetectedRef = useRef(options?.onDetected);
@@ -69,6 +70,7 @@ export function useBarcodeScanner(
   });
 
   const stopScanning = useCallback(async () => {
+    sessionRef.current += 1;
     setIsScanning(false);
     const scanner = scannerRef.current;
     scannerRef.current = null;
@@ -92,8 +94,11 @@ export function useBarcodeScanner(
     confirmCountRef.current = 0;
     confirmCodeRef.current = null;
 
+    const session = ++sessionRef.current;
+
     const { Html5Qrcode, Html5QrcodeSupportedFormats } =
       await import("html5-qrcode");
+    if (session !== sessionRef.current) return;
     const scanner = new Html5Qrcode(containerId, {
       formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13],
       verbose: false,
@@ -132,6 +137,19 @@ export function useBarcodeScanner(
           /* per-frame decode miss; ignore */
         },
       );
+      if (session !== sessionRef.current) {
+        try {
+          await scanner.stop();
+        } catch {
+          /* ignore teardown errors */
+        }
+        try {
+          scanner.clear();
+        } catch {
+          /* ignore teardown errors */
+        }
+        return;
+      }
       setIsScanning(true);
     } catch {
       setError("permission_denied");
