@@ -71,7 +71,7 @@ Expected: exit 0.
 - Produces: `export function useBarcodeScanner(containerId: string, options?: UseBarcodeScannerOptions): UseBarcodeScannerReturn`
 - `UseBarcodeScannerOptions` (`{ onDetected?, confirmationThreshold? }`) and `UseBarcodeScannerReturn` (`{ isSupported, isScanning, lastDetected, error, startScanning, stopScanning }`) keep their existing shapes unchanged.
 
-- [ ] **Step 1: Port the test module to mock `html5-qrcode`.**
+- [x] **Step 1: Port the test module to mock `html5-qrcode`.**
 
 Replace the `@ericblade/quagga2` mock with an `html5-qrcode` mock. The decoder no longer exposes `onDetected`; the hook passes an `onSuccess(decodedText)` callback to `start()` as its 3rd argument. Use this shared harness:
 
@@ -128,12 +128,12 @@ it("uses rear camera on mobile and default on desktop", async () => {
 });
 ```
 
-- [ ] **Step 2: Run the test file to confirm RED.**
+- [x] **Step 2: Run the test file to confirm RED.**
 
 Run: `npx vitest run src/hooks/use-barcode-scanner.test.ts`
 Expected: FAIL — the hook still imports `@ericblade/quagga2` and calls `useBarcodeScanner()` without the now-required `containerId`.
 
-- [ ] **Step 3: Rewrite `useBarcodeScanner` in `src/hooks/use-barcode-scanner.ts`.**
+- [x] **Step 3: Rewrite `useBarcodeScanner` in `src/hooks/use-barcode-scanner.ts`.**
 
 Keep the `useSyncExternalStore` `isSupported` block, the refs, and the 3-gate validation exactly as today. Replace the quagga wiring with the html5-qrcode wiring below (the only algorithm the tests do not determine):
 
@@ -221,12 +221,12 @@ useEffect(
 
 Remove the now-unused `streamRef`, `releaseTracks`, `quaggaRef`, and the manual `getUserMedia` call. Keep `UseBarcodeScannerOptions` / `UseBarcodeScannerReturn` unchanged.
 
-- [ ] **Step 4: Run the test file to confirm GREEN.**
+- [x] **Step 4: Run the test file to confirm GREEN.**
 
 Run: `npx vitest run src/hooks/use-barcode-scanner.test.ts`
 Expected: PASS, all cases green.
 
-- [ ] **Step 5: Lint and typecheck.**
+- [x] **Step 5: Lint and typecheck.**
 
 Run: `npm run lint` and `npx tsc --noEmit`
 Expected: exit 0.
