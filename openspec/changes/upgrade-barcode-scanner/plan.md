@@ -305,12 +305,12 @@ Expected: all exit 0; coverage does not decrease from baseline.
 
 ## Task 4: Push and Create PR
 
-- [ ] **Step 1: Push branch to remote.**
+- [x] **Step 1: Push branch to remote.**
 
 Run: `git push -u origin upgrade-barcode-scanner`
 Expected: exit 0.
 
-- [ ] **Step 2: Create pull request via gh CLI.**
+- [x] **Step 2: Create pull request via gh CLI.**
 
 Run: `gh pr create --base main --head upgrade-barcode-scanner --title "feat(scanner): migrate barcode engine to html5-qrcode" --body "Replace @ericblade/quagga2 with html5-qrcode for EAN-13 scanning. DataMatrix support deferred to issue #37."`
 Expected: prints the PR URL and exit 0.
