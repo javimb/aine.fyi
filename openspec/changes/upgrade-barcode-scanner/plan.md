@@ -40,16 +40,16 @@
 
 - Modify: `package.json` (add `html5-qrcode` to `dependencies`)
 
-- [ ] **Step 1: Add the dependency.** Add `"html5-qrcode": "^2.3.9"` to the `dependencies` map in `package.json` (keep `@ericblade/quagga2` for now — the hook still uses it until Task 2).
+- [x] **Step 1: Add the dependency.** Add `"html5-qrcode": "^2.3.9"` to the `dependencies` map in `package.json` (keep `@ericblade/quagga2` for now — the hook still uses it until Task 2).
 
 `No new test: adding an unused dependency changes no behavior.`
 
-- [ ] **Step 2: Install and update the lockfile.**
+- [x] **Step 2: Install and update the lockfile.**
 
 Run: `npm install`
 Expected: exit 0; `package-lock.json` now includes `html5-qrcode`.
 
-- [ ] **Step 3: Confirm the app still builds with the old engine intact.**
+- [x] **Step 3: Confirm the app still builds with the old engine intact.**
 
 Run: `npm run build`
 Expected: exit 0.
