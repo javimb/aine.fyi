@@ -304,13 +304,13 @@ Expected: unit coverage passes with ≥80% lines/branches; lint exit 0 (pre-exis
 
 ## Task 4: Push and Create PR
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `git push -u origin t3/issue-42`
 
 Expected: exit 0.
 
-- [ ] **Step 2: Create pull request**
+- [x] **Step 2: Create pull request**
 
 Create the PR with base `t3/issue-45` and head `t3/issue-42` using the OpenSpec PR body template (Summary, Review risk, Look closely, Safe to skim, Open decisions, Review checklist), including the batch ledger reference `openspec/batches/2026-12-30-issues-45-42.md` and the autonomous decisions for issue #42 (focus management as existing spec-drift fix; `addInitScript` `getUserMedia` rejection for permission denial; file-level fake-camera flags; CN 404 fallback + unknown route 404 coverage; no config/CI/package changes). Reference issue #42 (`refs #42`, status comment posted after PR, issue left open until merge).
 
