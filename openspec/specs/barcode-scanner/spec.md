@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Camera-based EAN-13 barcode detection via QuaggaJS overlay, enabling users to scan medication barcodes instead of typing them manually. Includes scanner button, camera overlay, detection validation, camera permission handling, and accessibility support.
+Camera-based EAN-13 barcode detection via html5-qrcode overlay, enabling users to scan medication barcodes instead of typing them manually. Includes scanner button, camera overlay, detection validation, camera permission handling, and accessibility support.
 
 ## Requirements
 
@@ -23,7 +23,7 @@ A BarcodeScannerButton component SHALL render as an icon-only button (no visible
 
 ### Requirement: Scanner overlay opens on button tap
 
-When the user taps the BarcodeScannerButton, a full-screen ScannerOverlay SHALL open. The overlay SHALL have a dark semi-transparent backdrop, a live camera feed from QuaggaJS, a viewfinder frame (dashed border highlighting the scan zone), and guidance text from i18n key `search.scannerTitle`. The overlay SHALL use `role="dialog"` with an `aria-label` for accessibility.
+When the user taps the BarcodeScannerButton, a full-screen ScannerOverlay SHALL open. The overlay SHALL have a dark semi-transparent backdrop, a live camera feed from html5-qrcode, a viewfinder frame (dashed border highlighting the scan zone), and guidance text from i18n key `search.scannerTitle`. The overlay SHALL use `role="dialog"` with an `aria-label` for accessibility.
 
 #### Scenario: Overlay opens with camera feed
 
@@ -62,11 +62,11 @@ The ScannerOverlay SHALL provide a close button in the top-right corner with an 
 
 ### Requirement: Barcode detection and validation
 
-The `useBarcodeScanner` hook SHALL manage QuaggaJS initialization and barcode detection. It SHALL initialize QuaggaJS with `{ decoder: { readers: ["ean_reader"] }, locate: true, frequency: 10 }` for live stream detection. When a barcode is detected, the hook SHALL apply the following validation pipeline in order: (1) validate that the code matches the pattern `/^\d{13}$/` (regex pre-filter), (2) verify the code passes EAN-13 checksum validation via `validateBarcodeEAN13`, and (3) confirm the same code appears N consecutive times (multi-read confirmation, default N=3, configurable via `confirmationThreshold`). Only after passing all three gates SHALL `lastDetected` be set, the `onDetected` callback be called, and `stopScanning` be invoked. The 2-second debounce is removed; multi-read confirmation replaces it as the accuracy filter. The `UseBarcodeScannerOptions` interface SHALL accept an optional `confirmationThreshold` number parameter (default 3).
+The `useBarcodeScanner` hook SHALL manage html5-qrcode initialization and barcode detection. It SHALL initialize html5-qrcode with `formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13]` for live stream detection. When a barcode is detected, the hook SHALL apply the following validation pipeline in order: (1) validate that the code matches the pattern `/^\d{13}$/` (regex pre-filter), (2) verify the code passes EAN-13 checksum validation via `validateBarcodeEAN13`, and (3) confirm the same code appears N consecutive times (multi-read confirmation, default N=3, configurable via `confirmationThreshold`). Only after passing all three gates SHALL `lastDetected` be set, the `onDetected` callback be called, and `stopScanning` be invoked. The 2-second debounce is removed; multi-read confirmation replaces it as the accuracy filter. The `UseBarcodeScannerOptions` interface SHALL accept an optional `confirmationThreshold` number parameter (default 3).
 
 #### Scenario: Valid EAN-13 barcode detected and confirmed
 
-- **WHEN** QuaggaJS detects a 13-digit code that passes the EAN-13 checksum
+- **WHEN** html5-qrcode detects a 13-digit code that passes the EAN-13 checksum
 - **AND** the same code is detected `confirmationThreshold` consecutive times
 - **THEN** `lastDetected` SHALL be set to the confirmed code
 - **AND** the `onDetected` callback SHALL be called with the confirmed code
@@ -74,13 +74,13 @@ The `useBarcodeScanner` hook SHALL manage QuaggaJS initialization and barcode de
 
 #### Scenario: Code passes regex but fails checksum
 
-- **WHEN** QuaggaJS detects a 13-digit code that fails EAN-13 checksum validation
+- **WHEN** html5-qrcode detects a 13-digit code that fails EAN-13 checksum validation
 - **THEN** the detection SHALL be ignored
 - **AND** scanning SHALL continue
 
 #### Scenario: Invalid barcode format ignored
 
-- **WHEN** QuaggaJS detects a code that is NOT 13 digits long or contains non-numeric characters
+- **WHEN** html5-qrcode detects a code that is NOT 13 digits long or contains non-numeric characters
 - **THEN** the detection SHALL be ignored
 - **AND** scanning SHALL continue
 
@@ -119,14 +119,14 @@ The `useBarcodeScanner` hook SHALL require the same barcode code to be detected 
 
 #### Scenario: Code confirmed after N consecutive detections
 
-- **WHEN** QuaggaJS detects the same EAN-13 code `confirmationThreshold` consecutive times
+- **WHEN** html5-qrcode detects the same EAN-13 code `confirmationThreshold` consecutive times
 - **THEN** `lastDetected` SHALL be set to the confirmed code
 - **AND** the `onDetected` callback SHALL be called with the confirmed code
 - **AND** scanning SHALL stop automatically
 
 #### Scenario: Counter resets on different code mid-sequence
 
-- **WHEN** QuaggaJS detects code A fewer than `confirmationThreshold` times consecutively
+- **WHEN** html5-qrcode detects code A fewer than `confirmationThreshold` times consecutively
 - **AND** then detects a different code B
 - **THEN** the confirmation counter SHALL reset to 1 for code B
 - **AND** scanning SHALL continue
@@ -134,7 +134,7 @@ The `useBarcodeScanner` hook SHALL require the same barcode code to be detected 
 #### Scenario: Custom confirmation threshold
 
 - **WHEN** `useBarcodeScanner` is called with `{ confirmationThreshold: 2 }`
-- **AND** QuaggaJS detects the same EAN-13 code 2 consecutive times
+- **AND** html5-qrcode detects the same EAN-13 code 2 consecutive times
 - **THEN** the code SHALL be accepted and confirmed
 
 #### Scenario: Confirmation state resets on new scan session
@@ -193,33 +193,33 @@ When the user taps the scan button, `useBarcodeScanner.startScanning()` SHALL re
 
 ### Requirement: Camera hardware cleanup
 
-The `useBarcodeScanner` hook SHALL clean up all camera resources on unmount and when scanning stops. QuaggaJS SHALL be stopped, and all camera media tracks SHALL be released.
+The `useBarcodeScanner` hook SHALL clean up all camera resources on unmount and when scanning stops. html5-qrcode SHALL be stopped and its rendered UI cleared, and all camera media tracks SHALL be released.
 
 #### Scenario: Camera stops on overlay close
 
 - **WHEN** the overlay closes (via close button, Escape key, or successful detection)
-- **THEN** QuaggaJS SHALL be stopped
+- **THEN** html5-qrcode SHALL be stopped and cleared
 - **AND** all camera media tracks SHALL be released
 
 #### Scenario: Camera cleanup on unmount
 
 - **WHEN** the component using `useBarcodeScanner` unmounts
-- **THEN** QuaggaJS SHALL be stopped
+- **THEN** html5-qrcode SHALL be stopped and cleared
 - **AND** all camera media tracks SHALL be released
 
 ### Requirement: Rear camera preference on mobile
 
-On mobile devices, the scanner SHALL request the rear-facing camera via `getUserMedia({ video: { facingMode: "environment" } })`. On desktop, it SHALL request `getUserMedia({ video: true })`.
+On mobile devices, the scanner SHALL configure html5-qrcode to use the rear-facing camera with `facingMode: "environment"`. On desktop, it SHALL use the default (unconstrained) camera configuration.
 
 #### Scenario: Rear camera on mobile device
 
 - **WHEN** the scanner starts on a mobile device
-- **THEN** `getUserMedia` SHALL be called with `{ video: { facingMode: "environment" } }`
+- **THEN** html5-qrcode SHALL be started with a camera configuration of `{ facingMode: "environment" }`
 
 #### Scenario: Default camera on desktop
 
 - **WHEN** the scanner starts on a desktop device
-- **THEN** `getUserMedia` SHALL be called with `{ video: true }`
+- **THEN** html5-qrcode SHALL be started with the default (unconstrained) camera configuration
 
 ### Requirement: Detection result propagation to search
 
