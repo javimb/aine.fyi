@@ -82,7 +82,7 @@ The CI workflow SHALL run the visual regression Playwright project in the existi
 
 ### Requirement: E2E job (merge gate)
 
-The CI workflow SHALL include an `e2e` job that runs: Next.js build, Playwright browser installation, smoke E2E tests, exhaustive E2E tests, then visual regression tests sequentially. This job MUST pass before a pull request can be merged. The `e2e` job SHALL NOT have `continue-on-error` enabled.
+The CI workflow SHALL include an `e2e` job that runs: Next.js build, Playwright browser installation, smoke E2E tests, exhaustive E2E tests, then visual regression tests sequentially. This job MUST pass before a pull request can be merged. The `e2e` job SHALL NOT have `continue-on-error` enabled. When any step in the `e2e` job fails, the workflow SHALL upload the Playwright HTML report and test results as workflow artifacts for inspection.
 
 #### Scenario: All E2E steps pass
 
@@ -108,6 +108,66 @@ The CI workflow SHALL include an `e2e` job that runs: Next.js build, Playwright 
 
 - **WHEN** a pull request is opened or updated against the main branch
 - **THEN** the `e2e` job SHALL run (not restricted to main branch only)
+
+#### Scenario: E2E job failure uploads diagnostic artifacts
+
+- **WHEN** any step in the `e2e` job fails
+- **THEN** the workflow SHALL upload `playwright-report/` and `test-results/` as a workflow artifact
+
+---
+
+### Requirement: Playwright configuration
+
+The project SHALL have Playwright installed and configured with a `playwright.config.ts` at the project root using a `webServer` on localhost. The `webServer` SHALL run the production server (`npm run start`) when `CI` or `PW_PROD_SERVER` is set and otherwise run the Next.js development server (`npm run dev`), disabling `reuseExistingServer` when production mode is forced so visual runs do not silently reuse a dev server.
+
+#### Scenario: Running Playwright smoke tests
+
+- **WHEN** `npx playwright test --project=smoke` is executed
+- **THEN** Playwright SHALL run the smoke test project against the configured server
+
+#### Scenario: Running Playwright exhaustive tests
+
+- **WHEN** `npx playwright test --project=exhaustive` is executed
+- **THEN** Playwright SHALL run the exhaustive test project with parallel workers
+
+#### Scenario: Production server used when CI or PW_PROD_SERVER is set
+
+- **WHEN** `CI` or `PW_PROD_SERVER` is set
+- **THEN** Playwright SHALL start the production Next.js server with `reuseExistingServer` disabled
+
+---
+
+### Requirement: Test script entries in package.json
+
+The project SHALL define the following npm scripts in `package.json`:
+
+- `test`: runs `vitest run`
+- `test:coverage`: runs `vitest run --coverage`
+- `test:e2e`: runs `playwright test --project=smoke --project=exhaustive`
+- `test:e2e:smoke`: runs `playwright test --project=smoke`
+- `test:e2e:exhaustive`: runs `playwright test --project=exhaustive`
+- `test:e2e:visual`: builds and runs `playwright test --project=visual` against the production server
+- `test:e2e:visual:update`: builds and runs `playwright test --project=visual --update-snapshots` against the production server
+
+#### Scenario: Running unit tests via npm script
+
+- **WHEN** `npm test` is executed
+- **THEN** Vitest SHALL run all unit tests once and exit
+
+#### Scenario: Running coverage report via npm script
+
+- **WHEN** `npm run test:coverage` is executed
+- **THEN** Vitest SHALL run all unit tests with coverage and enforce thresholds
+
+#### Scenario: Running E2E tests via npm script
+
+- **WHEN** `npm run test:e2e` is executed
+- **THEN** Playwright SHALL run the smoke and exhaustive E2E projects and SHALL NOT run the visual project
+
+#### Scenario: Running visual regression tests via npm script
+
+- **WHEN** `npm run test:e2e:visual` is executed
+- **THEN** Playwright SHALL build the app and run the visual project against the production server
 
 ---
 
