@@ -521,7 +521,7 @@ Expected: all exit 0; Vitest coverage ≥80% lines/branches; no `vitest.config.t
 - Consumes: `a11y` Playwright project from Task 1; production-server `webServer` behavior (`CI` / `PW_PROD_SERVER`); existing `e2e` CI job and failure artifact upload.
 - Produces: `npm run test:e2e:a11y`; CI step `Accessibility audit` after `Visual regression tests`; README `Accessibility Tests` section and script table row.
 
-- [ ] **Step 1: Add npm script `test:e2e:a11y` to `package.json`**
+- [x] **Step 1: Add npm script `test:e2e:a11y` to `package.json`**
 
 In `scripts`, after `test:e2e:visual:update` add:
 
@@ -531,7 +531,7 @@ In `scripts`, after `test:e2e:visual:update` add:
 
 `No new test: package script is tooling configuration with no unit-test seam; verified by running npm run test:e2e:a11y and npm run test:coverage.`
 
-- [ ] **Step 2: Add `Accessibility audit` step to `.github/workflows/ci.yml`**
+- [x] **Step 2: Add `Accessibility audit` step to `.github/workflows/ci.yml`**
 
 In the `e2e` job, after the `Visual regression tests` step add:
 
@@ -542,7 +542,7 @@ In the `e2e` job, after the `Visual regression tests` step add:
 
 `No new test: GitHub Actions step configuration has no unit-test seam; verified by the existing CI workflow semantics and local `npx playwright test --project=a11y` run.`
 
-- [ ] **Step 3: Document accessibility audit in `README.md`**
+- [x] **Step 3: Document accessibility audit in `README.md`**
 
 In the `Available Scripts` table add:
 
@@ -561,7 +561,7 @@ Add an `### Accessibility Tests` section after `### Visual Regression Tests` exp
 
 `No new test: README documentation has no unit-test seam; verified by running the documented command.`
 
-- [ ] **Step 4: Run the documented local script and verify all gates**
+- [x] **Step 4: Run the documented local script and verify all gates**
 
 Run:
 
@@ -576,13 +576,13 @@ mise exec node@22 -- npx playwright test --project=exhaustive --list | grep -c "
 
 Expected: script/coverage/lint/typecheck exit 0; smoke/exhaustive lists contain zero `a11y/` entries.
 
-- [ ] **Step 5: Validate OpenSpec artifacts**
+- [x] **Step 5: Validate OpenSpec artifacts**
 
 Run: `mise exec node@22 -- openspec validate --all --strict --json`
 
 Expected: all items valid (or only pre-existing WARNING-level requirement-length notes, no ERROR-level issues).
 
-- [ ] **Commit:** `ci(a11y): run accessibility audit in CI and document local usage`
+- [x] **Commit:** `ci(a11y): run accessibility audit in CI and document local usage`
 
 ---
 
