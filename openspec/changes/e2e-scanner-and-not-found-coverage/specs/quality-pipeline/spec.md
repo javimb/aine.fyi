@@ -2,7 +2,7 @@
 
 ### Requirement: Scanner, empty-results, and not-found E2E coverage
 
-The Playwright E2E suite SHALL cover scanner overlay interactions, empty search results, and not-found and 404 states using route and media mocks without requiring live CIMA API calls or a physical camera. Scanner coverage SHALL reside in `e2e/exhaustive/scanner.spec.ts` and SHALL verify opening the overlay from the scanner button, focus moving inside the overlay dialog, Tab/Shift+Tab focus trapping, closing via the close button and the Escape key with focus restored to the scanner button, and the permission-denied state triggered by a rejected mocked `getUserMedia` request showing the permission-denied alert with retry and dismiss controls. Empty-results and not-found coverage SHALL reside in `e2e/exhaustive/not-found.spec.ts` and SHALL verify an empty `resultados` response renders the accessible empty-results status message without errors, a CN lookup returning HTTP 404 falls back to a name lookup rendering fallback results or the empty-results state when the fallback is empty, and an unknown route responds with HTTP 404 and renders the not-found page. The existing smoke/exhaustive Playwright project split, `playwright.config.ts`, and CI Playwright step order SHALL remain unchanged.
+The Playwright E2E suite SHALL cover scanner overlay interactions, empty search results, and not-found/404 states using route and media mocks without live CIMA API calls or a physical camera. Scanner coverage SHALL reside in `e2e/exhaustive/scanner.spec.ts`; empty-results and not-found coverage SHALL reside in `e2e/exhaustive/not-found.spec.ts`. The existing smoke/exhaustive Playwright project split, `playwright.config.ts`, and CI Playwright step order SHALL remain unchanged.
 
 #### Scenario: Scanner overlay opens with focus inside the dialog
 
@@ -17,7 +17,9 @@ The Playwright E2E suite SHALL cover scanner overlay interactions, empty search 
 #### Scenario: Scanner close button and permission-denied state are covered
 
 - **WHEN** the E2E scanner test clicks the close button or mocks `getUserMedia` to reject
-- **THEN** the close button SHALL close the overlay and the rejected request SHALL display the permission-denied alert with retry and dismiss controls
+- **THEN** the close button SHALL close the overlay and restore focus to the scanner button
+- **AND** the rejected request SHALL display the permission-denied alert with retry and dismiss controls
+- **AND** retrying SHALL re-attempt camera access while keeping focus inside the dialog
 
 #### Scenario: Empty results state is covered
 

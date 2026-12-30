@@ -42,7 +42,7 @@
 **Interfaces:**
 
 - Consumes: existing `ScannerOverlay` props (`open`, `onClose`, `isScanning`, `lastDetected`, `error`, `startScanning`, `stopScanning`), i18n labels `closeScannerLabel` ("Cerrar escáner"), `scannerRetryLabel` ("Reintentar"), existing `renderWithProvider` helper.
-- Produces: focus management behavior — initial focus on close button, Tab/Shift+Tab wrap within dialog, restore focus to previously focused element on close.
+- Produces: focus management behavior — initial focus on close button, Tab/Shift+Tab wrap within dialog, focus recovery inside dialog when conditional UI unmounts the active control (e.g. permission alert on retry), restore focus to previously focused element on close.
 
 - [x] **Step 1: Write failing focus tests in `src/components/scanner-overlay.test.tsx`**
 
@@ -137,6 +137,8 @@ Add an activation effect on `open`: when open, store `document.activeElement` (i
 
 Extend the keydown effect (only while open): keep `Escape` → `onClose()`; for `Tab`, collect `dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)`; if none, preventDefault and focus dialog; otherwise on `Shift+Tab` with active === first or active outside dialog, preventDefault + focus last; on `Tab` with active === last or active outside dialog, preventDefault + focus first.
 
+Add a recovery effect keyed on `open`, `error`, and `isScanning`: while open, if `dialogRef.current` does not contain `document.activeElement`, focus the first focusable control inside the dialog (fallback: dialog). This covers the permission-denied alert unmounting when Retry clears `error`.
+
 Do not change Escape behavior, permission-denied UI, ARIA labels, or scanning logic.
 
 Run: `mise exec node@22 -- npx vitest run src/components/scanner-overlay.test.tsx`
@@ -205,7 +207,7 @@ Add tests (keep assertions semantic and deterministic):
 2. `traps Tab and Shift+Tab focus within the overlay`: `mockPermissionDenied(page)`, `goto("/")`, remember scan button locator, click it, expect dialog + alert visible; expect top-right close button focused; Tab → retry focused; Tab → dismiss (alert close) focused; Tab → top-right close focused; Shift+Tab → dismiss focused; assert focused element is within dialog after each step (and scan button/input not focused).
 3. `closes via the close button and restores focus to the scanner button`: open with fake camera (wait for dialog visible), click top-right close button, expect dialog hidden/count 0, expect scan button focused, expect `page.locator("video")` count 0 (camera stopped/cleared).
 4. `closes via Escape and restores focus to the scanner button`: open with fake camera, press `Escape`, expect dialog count 0 and scan button focused.
-5. `shows permission-denied alert and supports retry and dismiss`: `mockPermissionDenied(page)`, `goto("/")`, click scan button, expect dialog visible and alert visible with permission message, retry and dismiss buttons visible; record call count, click retry, expect alert still visible and `window.__getUserMediaCalls` increased; click dismiss, expect dialog count 0 and scan button focused.
+5. `shows permission-denied alert and supports retry and dismiss`: `mockPermissionDenied(page)`, `goto("/")`, click scan button, expect dialog visible and alert visible with permission message, retry and dismiss buttons visible; record call count, click retry, expect alert still visible, `window.__getUserMediaCalls` increased, and focus still inside the dialog; click dismiss, expect dialog count 0 and scan button focused.
 
 Note: Playwright has no `within`; scope queries with locators (`dialog.getByRole(...)`, `alert.getByRole(...)`) to avoid strict-mode violations because the permission-denied state has two buttons named "Cerrar escáner" (top-right close and alert dismiss). For the top-right close button, use `dialog.getByRole("button", { name: "Cerrar escáner" }).first()` (top-right button is first in DOM order) and `alert.getByRole(...)` for the dismiss button.
 

@@ -2,7 +2,7 @@
 
 ### Requirement: Scanner overlay close button and keyboard support
 
-The ScannerOverlay SHALL provide a close button in the top-right corner with an X icon and `aria-label` from i18n key `search.closeScannerLabel`. The overlay SHALL support closing via the Escape key. When the overlay opens, focus SHALL move to the first focusable control within the dialog (the close button). Focus SHALL be trapped within the overlay while it is open; Tab and Shift+Tab SHALL cycle through the overlay's focusable controls and SHALL NOT move focus outside the dialog. When the overlay closes, focus SHALL return to the element that was focused before the overlay opened (the scanner button).
+The ScannerOverlay SHALL provide a top-right close button with an X icon and `aria-label` from i18n key `search.closeScannerLabel`, and SHALL close on Escape. While open, focus SHALL move to the first focusable control (the close button) and remain trapped, recovering to the first focusable control if focus leaves; Tab and Shift+Tab SHALL cycle through controls without leaving the dialog. On close, focus SHALL return to the previously focused element (the scanner button).
 
 #### Scenario: Close button closes overlay
 

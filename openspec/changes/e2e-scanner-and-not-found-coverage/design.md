@@ -33,13 +33,15 @@ Current implementation:
 - Add `dialogRef` on the `role="dialog"` container and `previouslyFocusedRef` to remember `document.activeElement` when opening.
 - On `open` transition to true: save current active element (typically the scanner button), then focus the first focusable control inside the dialog (the top-right close button). On cleanup/close: restore focus to the saved element if still present. Add `tabIndex={-1}` on the dialog as a focus fallback when no focusable controls exist.
 - Extend the existing document keydown listener: Escape still calls `onClose`; on `Tab`, collect focusable elements within the dialog (`button:not([disabled])`, `a[href]`, `input:not([disabled])`, `select:not([disabled])`, `textarea:not([disabled])`, `[tabindex]:not([tabindex="-1"])`). On `Shift+Tab` at the first focusable (or focus outside dialog), preventDefault and focus the last; on `Tab` at the last focusable (or focus outside dialog), preventDefault and focus the first.
-- Rationale: minimal code-only fix for existing spec drift; the close button is always present so there is a deterministic initial focus target in both scanning and permission-denied states. Restoring focus to the scanner button is standard modal-dialog accessibility and makes E2E assertions deterministic.
+- Add a recovery effect keyed on `open`, `error`, and `isScanning`: while open, if `document.activeElement` is outside the dialog (e.g. the permission-denied alert unmounts when Retry clears `error`, dropping focus to `<body>`), focus the first focusable control inside the dialog (fallback: the dialog itself).
+- Rationale: minimal code-only fix for existing spec drift; the close button is always present so there is a deterministic initial focus target in both scanning and permission-denied states. Restoring focus to the scanner button is standard modal-dialog accessibility and makes E2E assertions deterministic. The recovery effect keeps focus trapped across conditional UI changes inside the open dialog.
 
 ### Unit tests for focus behavior
 
 - Extend `src/components/scanner-overlay.test.tsx`:
   - Opening overlay moves focus to the "Cerrar escáner" button in the dialog.
   - In permission-denied state (close, retry, dismiss focusable), Tab/Shift+Tab cycle within the dialog and never move focus to an external trigger button.
+  - Retry/error transitions that unmount or remount the permission-denied alert keep focus inside the dialog.
   - Closing via close button or Escape restores focus to the element that opened the overlay (small stateful harness component).
 - Run tests RED before implementing, then GREEN.
 
@@ -52,7 +54,7 @@ Current implementation:
   2. Focus trap: with permission-denied state (3 focusable buttons), focus starts on close button; Tab cycles close → retry → dismiss → close; Shift+Tab wraps back to dismiss; focus stays inside dialog (outside form controls never focused).
   3. Close button: closes dialog, focus returns to scan button.
   4. Escape: closes dialog, focus returns to scan button.
-  5. Permission denied: alert visible with message, retry and dismiss buttons visible; clicking retry re-attempts `getUserMedia` (call count increases) and keeps alert; clicking dismiss closes overlay and restores focus to scan button.
+  5. Permission denied: alert visible with message, retry and dismiss buttons visible; clicking retry re-attempts `getUserMedia` (call count increases), keeps alert, and leaves focus inside the dialog; clicking dismiss closes overlay and restores focus to scan button.
 
 ### E2E empty/404 spec (`e2e/exhaustive/not-found.spec.ts`)
 
