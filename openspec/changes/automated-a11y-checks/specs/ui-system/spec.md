@@ -2,7 +2,7 @@
 
 ### Requirement: Callout, muted text, and overlay button contrast
 
-The `:root` callout tokens SHALL be `--callout: oklch(0.52 0.14 75)`, `--callout-bg: oklch(0.97 0.02 75)`, and `--callout-border: oklch(0.52 0.14 75)` so disclaimer callout text meets WCAG 2.1 AA contrast against its background. The `--muted-foreground` token SHALL be `oklch(0.50 0.01 255)` so muted text and neutral active-ingredient pills meet WCAG 2.1 AA contrast against `--muted` and `--background`. On the scanner overlay's black backdrop, permission-denied action buttons SHALL render text with at least 4.5:1 contrast.
+The `:root` callout tokens SHALL be `--callout: oklch(0.52 0.14 75)`, `--callout-bg: oklch(0.97 0.02 75)`, and `--callout-border: oklch(0.52 0.14 75)` so disclaimer callout text meets WCAG 2.1 AA contrast against its background. The `--muted-foreground` token SHALL be `oklch(0.50 0.01 255)` so muted text and neutral active-ingredient pills meet WCAG 2.1 AA contrast against `--muted` and `--background`. On the scanner overlay's black backdrop, permission-denied action buttons SHALL render legible text with at least 4.5:1 contrast against their respective rendered backgrounds.
 
 #### Scenario: Disclaimer callout meets WCAG 2.1 AA contrast
 
@@ -17,7 +17,7 @@ The `:root` callout tokens SHALL be `--callout: oklch(0.52 0.14 75)`, `--callout
 #### Scenario: Scanner overlay permission-denied buttons are legible
 
 - **WHEN** the scanner overlay shows the permission-denied state on its black backdrop
-- **THEN** the dismiss and retry buttons SHALL render text with at least 4.5:1 contrast against the backdrop
+- **THEN** the dismiss and retry buttons SHALL render text with at least 4.5:1 contrast against their respective rendered backgrounds
 
 ---
 
