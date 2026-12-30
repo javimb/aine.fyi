@@ -12,7 +12,7 @@
 - **Status**: pending
 - **Severity**: 🟡
 - **Destination**: AGENTS.md
-- **Origins**: [automated-a11y-checks](changes/archive/2026-12-30-automated-a11y-checks/retrospective.md) (commit `49d1e13`, PR pending)
+- **Origins**: [automated-a11y-checks](changes/archive/2026-12-30-automated-a11y-checks/retrospective.md) (commit `49d1e13`, PR [#48](https://github.com/javimb/aine.fyi/pull/48))
 - **Occurrences**: 1
 
 > **Why**: Playwright 1.66's `maxDiffPixelRatio: 0.01` + pixelmatch colour threshold let the token color changes pass the visual gate (~2.2–2.5% raw pixel diffs masked), and plain `--update-snapshots` did not rewrite the stale baselines; only `--update-snapshots=all` worked, while `README.md`/`test:e2e:visual:update` still document plain `--update-snapshots`.
