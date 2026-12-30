@@ -45,3 +45,8 @@ When all 5 hold → proactively suggest "ready to `/takt:new-change`?" — wait 
 - Letting writing-plans write to `docs/superpowers/plans/`
 - Promoting to takt with unresolved blocking TBDs
 - Opening a change for bug fix / typo
+
+## Project testing guidance
+
+- **Playwright visual baselines**: After subtle CSS token changes, regenerate Playwright visual baselines with `--update-snapshots=all` and verify changed files in `git status`. Playwright 1.66's `maxDiffPixelRatio: 0.01` + pixelmatch colour threshold can let token color changes pass the visual gate (~2.2–2.5% raw pixel diffs masked), and plain `--update-snapshots` did not rewrite stale baselines. Whenever a change alters rendered colors/styles covered by `e2e/visual` snapshots and the visual tests still pass without failing, run the update with `--update-snapshots=all` (macOS and pinned Linux Docker image) and confirm both `*-darwin.png` and `*-linux.png` changed in `git status` before committing.
+- **E2E UI copy**: Import E2E UI copy from `messages/es-ES.json` instead of hardcoding literals or prefixes. When adding Playwright assertions against user-visible Spanish copy (empty states, alerts, button labels), import the constant from `messages/es-ES.json` (or a small shared helper) rather than hardcoding a literal or prefix; keep role/label queries tied to the i18n key.
