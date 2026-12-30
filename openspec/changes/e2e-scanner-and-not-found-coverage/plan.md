@@ -44,7 +44,7 @@
 - Consumes: existing `ScannerOverlay` props (`open`, `onClose`, `isScanning`, `lastDetected`, `error`, `startScanning`, `stopScanning`), i18n labels `closeScannerLabel` ("Cerrar escáner"), `scannerRetryLabel` ("Reintentar"), existing `renderWithProvider` helper.
 - Produces: focus management behavior — initial focus on close button, Tab/Shift+Tab wrap within dialog, restore focus to previously focused element on close.
 
-- [ ] **Step 1: Write failing focus tests in `src/components/scanner-overlay.test.tsx`**
+- [x] **Step 1: Write failing focus tests in `src/components/scanner-overlay.test.tsx`**
 
 Add tests (and any needed `useState` import / harness component) inside the existing `describe("ScannerOverlay", ...)`. Use `within(getByRole("dialog"))` to scope dialog buttons. Suggested tests:
 
@@ -124,7 +124,7 @@ Run: `mise exec node@22 -- npx vitest run src/components/scanner-overlay.test.ts
 
 Expected: FAIL — focus stays on previously focused/body element, Tab moves focus outside or fails cycle assertions because focus management is not implemented.
 
-- [ ] **Step 2: Implement focus management in `src/components/scanner-overlay.tsx`**
+- [x] **Step 2: Implement focus management in `src/components/scanner-overlay.tsx`**
 
 Add `dialogRef` (`useRef<HTMLDivElement>(null)`) and `previouslyFocusedRef` (`useRef<HTMLElement | null>(null)`), plus a focusable selector constant:
 
@@ -143,7 +143,7 @@ Run: `mise exec node@22 -- npx vitest run src/components/scanner-overlay.test.ts
 
 Expected: PASS — all existing and new focus tests green.
 
-- [ ] **Step 3: Run full unit suite, typecheck, and lint**
+- [x] **Step 3: Run full unit suite, typecheck, and lint**
 
 Run:
 
@@ -155,7 +155,7 @@ mise exec node@22 -- npm run lint
 
 Expected: all tests pass (pre-existing `src/app/layout.tsx` unused `defaultLocale` warning allowed); typecheck exit 0.
 
-- [ ] **Commit:** `fix(a11y): manage focus in scanner overlay`
+- [x] **Commit:** `fix(a11y): manage focus in scanner overlay`
 
 ---
 
