@@ -29,19 +29,23 @@ Repeat this block for multiple changes; pure additions or removals can use a sim
 ## Capabilities
 
 ### New Capabilities
+
 <!--
 Capabilities being introduced. Replace <name> with kebab-case identifier.
 Naming rules per openspec/specs/README.md: use compound nouns (at least 2 words), e.g. `user-auth`, `data-export`, `api-rate-limiting` — not bare single words.
 Each creates specs/<name>/spec.md
 -->
+
 - `<name>`: <brief description of what this capability covers>
 
 ### Modified Capabilities
+
 <!--
 Existing capabilities whose REQUIREMENTS are changing (not just implementation).
 Only list here if spec-level behavior changes. Each needs a delta spec file.
 Use existing spec names from openspec/specs/. Leave empty if no requirement changes.
 -->
+
 - `<existing-name>`: <what requirement is changing>
 
 ## Impact

@@ -1,9 +1,9 @@
 ---
-name: sdd-learnings
+name: takt-learnings
 description: Triage pending retrospective promote candidates from openspec/learnings.md by promoting, declining, or keeping them pending.
 ---
 
-# sdd-learnings
+# takt-learnings
 
 Triage the project's learnings inbox, `openspec/learnings.md`. Review is always user-driven: never promote or decline a candidate without an explicit user choice.
 
@@ -28,10 +28,10 @@ Triage the project's learnings inbox, `openspec/learnings.md`. Review is always 
    - **AGENTS.md** → add the guidance to the project's `AGENTS.md` (the file or section named in the entry's destination/How).
    - **config** → add a team rule to `operations.apply.guidance` in `openspec/config.yaml`.
    - **skill** → create or update the relevant skill.
-   - **schema** → edit this schema (`openspec/schemas/openspec-superpowers/schema.yaml` or its templates).
+   - **schema** → edit this schema (`openspec/schemas/takt/schema.yaml` or its templates).
    - **memory** → write a memory file following the memory schema (Why / How to apply map to the feedback memory body). Memory is per-user and outside the repo.
    - **one-off** → close with no durable edit.
-   Then mark the entry `promoted` (see step 7).
+     Then mark the entry `promoted` (see step 7).
 
 5. **Decline.** Mark the entry `declined` with an optional reason and resolve it without durable edits. Declines are final.
 
@@ -40,8 +40,8 @@ Triage the project's learnings inbox, `openspec/learnings.md`. Review is always 
 7. **Update the inbox.** For every resolved entry (promoted or declined):
    - move it from `## Pending` to `## Resolved`, keeping its slug anchor, severity, destination, origins, occurrences, and Why/How;
    - set `**Status**` to `promoted` or `declined`;
-   - add resolution metadata: `**Resolved**: <YYYY-MM-DD> — promoted to <target> (\`<path>\`, commit \`<commit>\`)` or `— declined — <optional reason>`.
-   Preserve anchors so existing links from retrospectives still resolve. Leave kept-pending entries untouched.
+   - add resolution metadata: `**Resolved**: <YYYY-MM-DD> — promoted to <target> (\`<path>\`, commit \`<commit>\`)`or`— declined — <optional reason>`.
+     Preserve anchors so existing links from retrospectives still resolve. Leave kept-pending entries untouched.
 
 8. **Show changes and confirm.** Show a summary of every decision plus the diff of all repo changes (`git diff` and any new files). List memory files written outside the repo separately — they are noted but not committed. Ask the user to confirm before committing. If the user does not confirm or nothing changed (all kept pending, or only out-of-repo memory), do not commit.
 
@@ -52,4 +52,4 @@ Triage the project's learnings inbox, `openspec/learnings.md`. Review is always 
 - Works with zero or many active changes; it never requires a change name.
 - No automatic promotion or auto-triage.
 - Never delete resolved entries — `## Resolved` is the history.
-- Pending entries do not block any other `/sdd:*` flow.
+- Pending entries do not block any other `/takt:*` flow.

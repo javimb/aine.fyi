@@ -33,9 +33,11 @@ Purpose shorter than 50 characters.
 <!-- New behavior. List new Requirements this change will add to the capability. -->
 
 ### Requirement: <!-- requirement name -->
+
 <!-- requirement description — must contain SHALL or MUST -->
 
 #### Scenario: <!-- scenario name -->
+
 - **WHEN** <!-- condition -->
 - **THEN** <!-- expected outcome -->
 
@@ -50,9 +52,11 @@ Modify an existing Requirement. **MUST use the exact same normalized header as i
 -->
 
 ### Requirement: <!-- same header as existing spec -->
+
 <!-- full modified requirement description — must contain SHALL or MUST -->
 
 #### Scenario: <!-- scenario name (may be new or modified) -->
+
 - **WHEN** <!-- condition -->
 - **THEN** <!-- expected outcome -->
 

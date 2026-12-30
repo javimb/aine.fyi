@@ -1,4 +1,4 @@
-schema: openspec-superpowers
+schema: takt
 
 context: |
   We use conventional commits
