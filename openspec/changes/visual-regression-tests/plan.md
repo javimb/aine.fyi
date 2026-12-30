@@ -338,13 +338,13 @@ Expected: all items valid.
 
 ## Task 3: Push and Create PR
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `git push -u origin t3/issue-43`
 
 Expected: exit 0.
 
-- [ ] **Step 2: Create pull request via gh CLI**
+- [x] **Step 2: Create pull request via gh CLI**
 
 Run: `gh pr create --base main --head t3/issue-43 --title "feat(e2e): add Playwright visual regression tests" --body-file /tmp/pr-body.md`
 
