@@ -246,7 +246,7 @@ Expected: `scanner.spec.ts` listed under both projects alongside existing specs;
 - Consumes: existing search form (`input[type="text"]`, submit button), route `/api/cima*` mock pattern, query detection (6-digit CN → `/api/cima?cn=...`, fallback `/api/cima?nombre=...`), `EmptyResults` (`role="status"`, text `"No se han encontrado medicamentos."`), Next.js default not-found page (HTTP 404, H1 `"404"`, H2 `"This page could not be found."`).
 - Produces: Playwright exhaustive spec covering empty results, CN 404 fallback (results + empty), and unknown route 404.
 
-- [ ] **Step 1: Create `e2e/exhaustive/not-found.spec.ts`**
+- [x] **Step 1: Create `e2e/exhaustive/not-found.spec.ts`**
 
 Add tests:
 
@@ -264,7 +264,7 @@ mise exec node@22 -- npx playwright test --project=smoke e2e/exhaustive/not-foun
 
 Expected: PASS under both projects.
 
-- [ ] **Step 2: Verify discovery and typecheck**
+- [x] **Step 2: Verify discovery and typecheck**
 
 Run:
 
@@ -277,7 +277,7 @@ mise exec node@22 -- npm run lint
 
 Expected: `not-found.spec.ts` listed under both projects; typecheck/lint exit 0.
 
-- [ ] **Step 3: Run full quality gates and Playwright projects against production build**
+- [x] **Step 3: Run full quality gates and Playwright projects against production build**
 
 Run (kill any process on port 3000 before prod-server Playwright; place `PW_PROD_SERVER=1` before `mise exec`):
 
@@ -296,7 +296,7 @@ PW_PROD_SERVER=1 mise exec node@22 -- npx playwright test --project=a11y
 
 Expected: unit coverage passes with ≥80% lines/branches; lint exit 0 (pre-existing `layout.tsx` warning allowed); typecheck exit 0; OpenSpec 13/13 valid (only pre-existing WARNING-level length notes under `--strict`); build and all four Playwright projects PASS against the production server; `git status --porcelain` shows no unexpected files and `git diff --name-only t3/issue-45..HEAD` touches only `src/components/scanner-overlay.tsx`, `src/components/scanner-overlay.test.tsx`, `e2e/exhaustive/scanner.spec.ts`, `e2e/exhaustive/not-found.spec.ts`, and `openspec/changes/e2e-scanner-and-not-found-coverage/` (plus batch ledger if updated).
 
-- [ ] **Commit:** `test(e2e): cover empty results and not-found states`
+- [x] **Commit:** `test(e2e): cover empty results and not-found states`
 
 ---
 
