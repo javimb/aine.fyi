@@ -16,6 +16,9 @@ interface ScannerOverlayProps {
   stopScanning: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function ScannerOverlay({
   open,
   onClose,
@@ -27,6 +30,8 @@ export default function ScannerOverlay({
 }: ScannerOverlayProps) {
   const t = useTranslations("search");
   const flashRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -51,8 +56,51 @@ export default function ScannerOverlay({
   }, [lastDetected, onClose]);
 
   useEffect(() => {
+    if (!open) return;
+    if (document.activeElement instanceof HTMLElement) {
+      previouslyFocusedRef.current = document.activeElement;
+    }
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const firstFocusable =
+      dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    (firstFocusable ?? dialog).focus();
+    return () => {
+      previouslyFocusedRef.current?.focus();
+      previouslyFocusedRef.current = null;
+    };
+  }, [open]);
+
+  useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      );
+      if (focusable.length === 0) {
+        e.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const isInside = active !== null && dialog.contains(active);
+      if (e.shiftKey) {
+        if (!isInside || active === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (!isInside || active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     if (open) {
       document.addEventListener("keydown", handleKeyDown);
@@ -64,8 +112,10 @@ export default function ScannerOverlay({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-label={t("scannerTitle")}
+      tabIndex={-1}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black"
     >
       <div className="absolute inset-0">
