@@ -116,7 +116,13 @@ export default function ScannerOverlay({
               >
                 {t("scannerRetryLabel")}
               </Button>
-              <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-white"
+                onClick={onClose}
+              >
                 {t("closeScannerLabel")}
               </Button>
             </div>
