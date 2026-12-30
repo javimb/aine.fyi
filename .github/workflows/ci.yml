@@ -82,6 +82,9 @@ jobs:
       - name: E2E tests (smoke then exhaustive)
         run: npm run test:e2e:smoke && npm run test:e2e:exhaustive
 
+      - name: Visual regression tests
+        run: npx playwright test --project=visual
+
   openspec:
     runs-on: ubuntu-latest
     steps:

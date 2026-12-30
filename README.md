@@ -32,14 +32,33 @@ The app will be available at [http://localhost:3000](http://localhost:3000).
 
 ### Available Scripts
 
-| Script           | Description                          |
-| :--------------- | :----------------------------------- |
-| `npm run dev`    | Start the Next.js development server |
-| `npm run build`  | Create a production build            |
-| `npm run start`  | Start the production server          |
-| `npm run lint`   | Run ESLint on source files           |
-| `npm run format` | Format files with Prettier           |
-| `npm run test`   | Run tests with Vitest                |
+| Script                           | Description                              |
+| :------------------------------- | :--------------------------------------- |
+| `npm run dev`                    | Start the Next.js development server     |
+| `npm run build`                  | Create a production build                |
+| `npm run start`                  | Start the production server              |
+| `npm run lint`                   | Run ESLint on source files               |
+| `npm run format`                 | Format files with Prettier               |
+| `npm run test`                   | Run tests with Vitest                    |
+| `npm run test:e2e:visual`        | Run Playwright visual regression tests   |
+| `npm run test:e2e:visual:update` | Update local visual regression baselines |
+
+### Visual Regression Tests
+
+- Baselines are committed under `e2e/visual/visual.spec.ts-snapshots/` with Playwright platform suffixes (`-linux`, `-darwin`).
+- Run `npm run test:e2e:visual` to check on the local platform.
+- Run `npm run test:e2e:visual:update` to update local platform baselines.
+- CI runs on `ubuntu-latest` and compares against committed `-linux` baselines; regenerate them with the pinned Playwright Docker image matching `@playwright/test` (`1.66.1`):
+
+```bash
+docker run --rm \
+  -e CI=1 \
+  -v "$PWD":/work \
+  -v aine-visual-node-modules:/work/node_modules \
+  -w /work \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
+  bash -lc 'npm ci && npm run build && npx playwright test --project=visual --update-snapshots'
+```
 
 ### Tech Stack
 

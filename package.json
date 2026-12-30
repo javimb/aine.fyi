@@ -14,6 +14,8 @@
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --project=smoke",
     "test:e2e:exhaustive": "playwright test --project=exhaustive",
+    "test:e2e:visual": "npm run build && PW_PROD_SERVER=1 playwright test --project=visual",
+    "test:e2e:visual:update": "npm run build && PW_PROD_SERVER=1 playwright test --project=visual --update-snapshots",
     "generate-aines": "tsx scripts/generate-aine-classification.ts"
   },
   "dependencies": {
