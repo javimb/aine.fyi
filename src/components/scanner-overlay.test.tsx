@@ -207,4 +207,33 @@ describe("ScannerOverlay", () => {
     await user.tab({ shift: true });
     expect(dismissButton).toHaveFocus();
   });
+
+  it("keeps focus trapped when the dialog container itself is focused", async () => {
+    const { getByRole } = renderWithProvider(
+      <>
+        <button type="button">Fuera</button>
+        <ScannerOverlay
+          {...defaultProps}
+          isScanning={false}
+          error="permission_denied"
+        />
+      </>,
+    );
+    const user = userEvent.setup();
+    const dialog = getByRole("dialog");
+    const alert = within(dialog).getByRole("alert");
+    const closeButton = within(dialog).getAllByRole("button", {
+      name: "Cerrar escáner",
+    })[0];
+    const dismissButton = within(alert).getByRole("button", {
+      name: "Cerrar escáner",
+    });
+
+    dialog.focus();
+    expect(dialog).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(dismissButton).toHaveFocus();
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+  });
 });

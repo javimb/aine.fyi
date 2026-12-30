@@ -91,7 +91,8 @@ export default function ScannerOverlay({
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       const active = document.activeElement;
-      const isInside = active !== null && dialog.contains(active);
+      const isInside =
+        active !== null && active !== dialog && dialog.contains(active);
       if (e.shiftKey) {
         if (!isInside || active === first) {
           e.preventDefault();
