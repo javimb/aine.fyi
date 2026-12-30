@@ -170,7 +170,7 @@ Expected: all tests pass (pre-existing `src/app/layout.tsx` unused `defaultLocal
 - Consumes: existing app scanner UI (`button` `aria-label="Escanear código de barras"`, `role="dialog"` `aria-label="Apunta al código de barras"`, close button `aria-label="Cerrar escáner"`, permission alert text `"No se pudo acceder a la cámara. Puedes escribir el código manualmente."`, retry `"Reintentar"`), Playwright `test.use`, `page.addInitScript`.
 - Produces: Playwright exhaustive spec covering scanner open/focus/trap/Escape/close/permission-denied using mocks.
 
-- [ ] **Step 1: Create `e2e/exhaustive/scanner.spec.ts`**
+- [x] **Step 1: Create `e2e/exhaustive/scanner.spec.ts`**
 
 Use file-level fake-camera config (mirrors `a11y` project; no `playwright.config.ts` change):
 
@@ -218,7 +218,7 @@ mise exec node@22 -- npx playwright test --project=smoke e2e/exhaustive/scanner.
 
 Expected: PASS under both projects (smoke discovers exhaustive files due to pre-existing `testIgnore`; no config change).
 
-- [ ] **Step 2: Verify discovery and typecheck**
+- [x] **Step 2: Verify discovery and typecheck**
 
 Run:
 
@@ -231,7 +231,7 @@ mise exec node@22 -- npm run lint
 
 Expected: `scanner.spec.ts` listed under both projects alongside existing specs; typecheck/lint exit 0.
 
-- [ ] **Commit:** `test(e2e): cover scanner overlay interactions and focus behavior`
+- [x] **Commit:** `test(e2e): cover scanner overlay interactions and focus behavior`
 
 ---
 
