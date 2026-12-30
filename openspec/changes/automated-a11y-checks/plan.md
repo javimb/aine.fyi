@@ -47,7 +47,7 @@
 - Consumes: existing Playwright `webServer`/`PW_PROD_SERVER`/`CI` production-server behavior, `devices["Desktop Chrome"]`, `SearchResult` type from `src/components/search-bar.tsx`, `/api/cima*` route-mock pattern.
 - Produces: Playwright project named `a11y`; `AXE_TAGS` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`); `A11yWaiver`, `A11Y_WAIVERS`, `filterUnwaivedViolations` from `e2e/a11y/waivers.ts`; CLI `npx playwright test --project=a11y`.
 
-- [ ] **Step 1: Install `@axe-core/playwright` as a devDependency with the pinned Node 22 toolchain**
+- [x] **Step 1: Install `@axe-core/playwright` as a devDependency with the pinned Node 22 toolchain**
 
 Run:
 
@@ -60,7 +60,7 @@ Expected: `package.json` devDependencies includes `"@axe-core/playwright": "^4.1
 
 `No new test: dependency declaration/install has no unit-test seam; verified by a11y Playwright run and npm ls.`
 
-- [ ] **Step 2: Write failing unit-style tests for the waiver filter**
+- [x] **Step 2: Write failing unit-style tests for the waiver filter**
 
 Create `e2e/a11y/waivers.spec.ts` with Playwright `test`/`expect` (no browser fixtures) covering `filterUnwaivedViolations`:
 
@@ -141,7 +141,7 @@ test.describe("filterUnwaivedViolations", () => {
 
 Run: `mise exec node@22 -- npx playwright test --project=a11y` (after Step 3 config, or `npx tsc --noEmit` now) — expected FAIL because `./waivers` has no `filterUnwaivedViolations` export yet (or implement config first then observe this test fail on missing export before Step 4).
 
-- [ ] **Step 3: Implement waiver module `e2e/a11y/waivers.ts`**
+- [x] **Step 3: Implement waiver module `e2e/a11y/waivers.ts`**
 
 Create the module with `A11yWaiver`, empty `A11Y_WAIVERS`, and `filterUnwaivedViolations`:
 
@@ -192,7 +192,7 @@ export function filterUnwaivedViolations<T extends ViolationLike>(
 
 Run: `mise exec node@22 -- npx tsc --noEmit` then `mise exec node@22 -- npx playwright test --project=a11y --list` — expected waiver spec tests compile; list includes only a11y files after Step 4.
 
-- [ ] **Step 4: Add the `a11y` Playwright project and ignore it in smoke/exhaustive**
+- [x] **Step 4: Add the `a11y` Playwright project and ignore it in smoke/exhaustive**
 
 Modify `playwright.config.ts`:
 
@@ -239,7 +239,7 @@ Modify `playwright.config.ts`:
 
 Keep the existing `visual` project block unchanged.
 
-- [ ] **Step 5: Write the axe audit spec `e2e/a11y/a11y.spec.ts`**
+- [x] **Step 5: Write the axe audit spec `e2e/a11y/a11y.spec.ts`**
 
 Create the spec with a helper that runs axe with `AXE_TAGS`, filters waivers, and fails with readable details:
 
@@ -369,13 +369,13 @@ test.describe("accessibility (WCAG 2.1 A/AA)", () => {
 
 Note: routes use `page.route("/api/cima*", ...)` consistently with existing specs (Playwright resolves against `baseURL`). Stop any local production server on port 3000 before running with `PW_PROD_SERVER=1` (the config disables `reuseExistingServer` in production mode).
 
-- [ ] **Step 6: Verify RED — a11y tests fail on existing contrast violations**
+- [x] **Step 6: Verify RED — a11y tests fail on existing contrast violations**
 
 Run: `mise exec node@22 -- npm run build && mise exec node@22 -- PW_PROD_SERVER=1 npx playwright test --project=a11y`
 
 Expected: waiver filter tests PASS; all five audit tests FAIL with `color-contrast` violations (callout 3.04, amber 3.04, green 4.04, yellow 1.72, muted-foreground 4.31, scanner permission-denied dismiss button 1.06).
 
-- [ ] **Step 7: Confirm existing projects exclude a11y tests**
+- [x] **Step 7: Confirm existing projects exclude a11y tests**
 
 Run:
 
@@ -387,13 +387,13 @@ mise exec node@22 -- npx playwright test --project=a11y --list
 
 Expected: smoke/exhaustive lists contain no `a11y.spec.ts`/`waivers.spec.ts`; a11y list contains `a11y.spec.ts` and `waivers.spec.ts` (or waiver spec only under a11y).
 
-- [ ] **Step 8: Lint and typecheck**
+- [x] **Step 8: Lint and typecheck**
 
 Run: `mise exec node@22 -- npm run lint && mise exec node@22 -- npx tsc --noEmit`
 
 Expected: exit 0.
 
-- [ ] **Commit:** `test(a11y): add Playwright axe audit project and waiver filter`
+- [x] **Commit:** `test(a11y): add Playwright axe audit project and waiver filter`
 
 ---
 
