@@ -588,13 +588,13 @@ Expected: all items valid (or only pre-existing WARNING-level requirement-length
 
 ## Task 4: Push and Create PR
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `git push -u origin t3/issue-45`
 
 Expected: exit 0.
 
-- [ ] **Step 2: Create pull request via gh CLI**
+- [x] **Step 2: Create pull request via gh CLI**
 
 Run: `gh pr create --base main --head t3/issue-45 --title "test(a11y): add automated WCAG 2.1 AA accessibility audit" --body-file /tmp/pr-body-45.md`
 
