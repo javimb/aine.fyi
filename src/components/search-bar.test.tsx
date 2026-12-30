@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 Element.prototype.scrollIntoView = vi.fn();
 
 vi.mock("@/hooks/use-barcode-scanner", () => ({
+  SCANNER_CONTAINER_ID: "barcode-scanner-container",
   useBarcodeScanner: () => ({
     isSupported: false,
     isScanning: false,
@@ -488,6 +489,7 @@ describe("SearchBar", () => {
 
     it("renders BarcodeScannerButton next to input when camera is supported", async () => {
       vi.doMock("@/hooks/use-barcode-scanner", () => ({
+        SCANNER_CONTAINER_ID: "barcode-scanner-container",
         useBarcodeScanner: () => ({
           isSupported: true,
           isScanning: false,
@@ -506,15 +508,20 @@ describe("SearchBar", () => {
     });
 
     it("opens ScannerOverlay when scan button is tapped", async () => {
+      let capturedArg: unknown;
       vi.doMock("@/hooks/use-barcode-scanner", () => ({
-        useBarcodeScanner: () => ({
-          isSupported: true,
-          isScanning: false,
-          lastDetected: null,
-          error: null,
-          startScanning: vi.fn(),
-          stopScanning: vi.fn(),
-        }),
+        SCANNER_CONTAINER_ID: "barcode-scanner-container",
+        useBarcodeScanner: (containerId: unknown) => {
+          capturedArg = containerId;
+          return {
+            isSupported: true,
+            isScanning: false,
+            lastDetected: null,
+            error: null,
+            startScanning: vi.fn(),
+            stopScanning: vi.fn(),
+          };
+        },
       }));
 
       const { default: SearchBar } = await import("./search-bar");
@@ -524,11 +531,13 @@ describe("SearchBar", () => {
       });
       await userEvent.click(scanButton);
       expect(getByRole("dialog")).toBeInTheDocument();
+      expect(capturedArg).toBe("barcode-scanner-container");
     });
 
     it("detected barcode populates search input and auto-submits", async () => {
       let capturedOnDetected: ((code: string) => void) | undefined;
       vi.doMock("@/hooks/use-barcode-scanner", () => ({
+        SCANNER_CONTAINER_ID: "barcode-scanner-container",
         useBarcodeScanner: (
           _ref?: unknown,
           options?: { onDetected?: (code: string) => void },
@@ -580,6 +589,7 @@ describe("SearchBar", () => {
 
     it("resets scanner state when overlay closes", async () => {
       vi.doMock("@/hooks/use-barcode-scanner", () => ({
+        SCANNER_CONTAINER_ID: "barcode-scanner-container",
         useBarcodeScanner: () => ({
           isSupported: true,
           isScanning: false,
@@ -608,6 +618,7 @@ describe("SearchBar", () => {
 
     it("hides scan button on unsupported devices", async () => {
       vi.doMock("@/hooks/use-barcode-scanner", () => ({
+        SCANNER_CONTAINER_ID: "barcode-scanner-container",
         useBarcodeScanner: () => ({
           isSupported: false,
           isScanning: false,

@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { createRef } from "react";
 import { render, cleanup, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import userEvent from "@testing-library/user-event";
@@ -28,8 +27,6 @@ const messages = {
   },
 };
 
-const containerRef = createRef<HTMLDivElement>();
-
 const defaultProps = {
   open: true,
   onClose: vi.fn(),
@@ -38,7 +35,6 @@ const defaultProps = {
   error: null as string | null,
   startScanning: vi.fn(),
   stopScanning: vi.fn(),
-  containerRef,
 };
 
 function renderWithProvider(ui: React.ReactElement) {
@@ -57,6 +53,16 @@ describe("ScannerOverlay", () => {
 
     const dialog = getByRole("dialog");
     expect(dialog).toHaveAttribute("aria-label", "Apunta al código de barras");
+  });
+
+  it("renders the scan container with the html5-qrcode mount id", () => {
+    const { container } = renderWithProvider(
+      <ScannerOverlay {...defaultProps} />,
+    );
+
+    expect(
+      container.querySelector("#barcode-scanner-container"),
+    ).toBeInTheDocument();
   });
 
   it("close button has aria-label from i18n and calls onClose", async () => {
