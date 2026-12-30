@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import type { SearchResult } from "../../src/components/search-bar";
 
 async function gotoHome(page: Page) {
   await page.goto("/");
@@ -6,7 +7,7 @@ async function gotoHome(page: Page) {
   await expect(page.locator("h1")).toContainText("¿Es un AINE?");
 }
 
-async function mockCima(page: Page, resultados: unknown[]) {
+async function mockCima(page: Page, resultados: SearchResult[]) {
   await page.route("/api/cima*", async (route) => {
     await route.fulfill({
       status: 200,
@@ -51,7 +52,7 @@ const RESULT_FIXTURES = {
     pactivos: "unknown",
     aineAnalysis: { status: "YELLOW", matchedAines: [] },
   },
-} as const;
+} satisfies Record<string, SearchResult>;
 
 test.describe("visual regression", () => {
   test("home page", async ({ page }) => {

@@ -60,6 +60,8 @@ docker run --rm \
   bash -lc 'npm ci && npm run build && npx playwright test --project=visual --update-snapshots'
 ```
 
+- When upgrading `@playwright/test`, bump the Docker image tag to match and regenerate the `-linux` baselines.
+
 ### Tech Stack
 
 - **Next.js 16** (App Router)
