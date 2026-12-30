@@ -32,16 +32,17 @@ The app will be available at [http://localhost:3000](http://localhost:3000).
 
 ### Available Scripts
 
-| Script                           | Description                              |
-| :------------------------------- | :--------------------------------------- |
-| `npm run dev`                    | Start the Next.js development server     |
-| `npm run build`                  | Create a production build                |
-| `npm run start`                  | Start the production server              |
-| `npm run lint`                   | Run ESLint on source files               |
-| `npm run format`                 | Format files with Prettier               |
-| `npm run test`                   | Run tests with Vitest                    |
-| `npm run test:e2e:visual`        | Run Playwright visual regression tests   |
-| `npm run test:e2e:visual:update` | Update local visual regression baselines |
+| Script                           | Description                                      |
+| :------------------------------- | :----------------------------------------------- |
+| `npm run dev`                    | Start the Next.js development server             |
+| `npm run build`                  | Create a production build                        |
+| `npm run start`                  | Start the production server                      |
+| `npm run lint`                   | Run ESLint on source files                       |
+| `npm run format`                 | Format files with Prettier                       |
+| `npm run test`                   | Run tests with Vitest                            |
+| `npm run test:e2e:visual`        | Run Playwright visual regression tests           |
+| `npm run test:e2e:visual:update` | Update local visual regression baselines         |
+| `npm run test:e2e:a11y`          | Run Playwright WCAG 2.1 A/AA accessibility audit |
 
 ### Visual Regression Tests
 
@@ -61,6 +62,15 @@ docker run --rm \
 ```
 
 - When upgrading `@playwright/test`, bump the Docker image tag to match and regenerate the `-linux` baselines.
+
+### Accessibility Tests
+
+- Target: WCAG 2.1 Level A and AA, audited with axe-core tags `wcag2a`, `wcag2aa`, `wcag21a`, and `wcag21aa`.
+- Audited states: home page, results for RED/AMBER/GREEN/YELLOW, empty results, scanner overlay while scanning (fake camera), and permission denied. Tests mock `/api/cima*` and camera media, so no live CIMA or camera is needed.
+- Failure policy: any unwaived violation fails the `a11y` Playwright project and the required `e2e` CI job, blocking merge.
+- Waivers: explicit entries in `e2e/a11y/waivers.ts` with `{ rule, target, reason }` (axe rule ID, exact target selector, and rationale); the initial list is empty. Waivers suppress only matching rule + selector nodes.
+- Local invocation: `npm run test:e2e:a11y` (or `PW_PROD_SERVER=1 npx playwright test --project=a11y` after a build); CI runs the step after visual regression tests.
+- axe automates WCAG 2.1 A/AA checks but complements, not replaces, manual ARIA, keyboard, and screen-reader testing; existing manual ARIA behavior remains intact.
 
 ### Tech Stack
 
