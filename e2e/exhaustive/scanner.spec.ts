@@ -155,6 +155,7 @@ test.describe("scanner overlay", () => {
     await mockPermissionDenied(page);
     await page.goto("/");
     const scanButton = page.getByRole("button", { name: SCAN_BUTTON_NAME });
+    const searchInput = page.locator('input[type="text"]');
     await scanButton.click();
 
     const dialog = page.getByRole("dialog", { name: DIALOG_NAME });
@@ -179,6 +180,7 @@ test.describe("scanner overlay", () => {
       .toBeGreaterThan(callsBefore);
     await expect(alert).toBeVisible();
     await expect(retryButton).toBeVisible();
+    await expectFocusInsideDialog(dialog, scanButton, searchInput);
 
     await dismissButton.click();
     await expect(dialog).toHaveCount(0);

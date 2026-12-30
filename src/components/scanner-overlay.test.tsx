@@ -208,6 +208,67 @@ describe("ScannerOverlay", () => {
     expect(dismissButton).toHaveFocus();
   });
 
+  it("recovers focus inside the dialog when the permission-denied alert unmounts after retry", () => {
+    const { getByRole, queryByRole, rerender } = renderWithProvider(
+      <ScannerOverlay
+        {...defaultProps}
+        isScanning={false}
+        error="permission_denied"
+      />,
+    );
+    const dialog = getByRole("dialog");
+    const retryButton = within(dialog).getByRole("button", {
+      name: "Reintentar",
+    });
+    retryButton.focus();
+    expect(retryButton).toHaveFocus();
+
+    rerender(
+      <NextIntlClientProvider locale="es-ES" messages={messages}>
+        <ScannerOverlay {...defaultProps} isScanning={true} error={null} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(queryByRole("alert")).toBeNull();
+    expect(
+      within(dialog).getByRole("button", { name: "Cerrar escáner" }),
+    ).toHaveFocus();
+  });
+
+  it("keeps focus inside the dialog when a failed retry remounts the alert", () => {
+    const { getByRole, rerender } = renderWithProvider(
+      <ScannerOverlay
+        {...defaultProps}
+        isScanning={false}
+        error="permission_denied"
+      />,
+    );
+    const dialog = getByRole("dialog");
+    const retryButton = within(dialog).getByRole("button", {
+      name: "Reintentar",
+    });
+    retryButton.focus();
+    expect(retryButton).toHaveFocus();
+
+    rerender(
+      <NextIntlClientProvider locale="es-ES" messages={messages}>
+        <ScannerOverlay {...defaultProps} isScanning={false} error={null} />
+      </NextIntlClientProvider>,
+    );
+    rerender(
+      <NextIntlClientProvider locale="es-ES" messages={messages}>
+        <ScannerOverlay
+          {...defaultProps}
+          isScanning={false}
+          error="permission_denied"
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(within(dialog).getByRole("alert")).toBeInTheDocument();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+
   it("keeps focus trapped when the dialog container itself is focused", async () => {
     const { getByRole } = renderWithProvider(
       <>

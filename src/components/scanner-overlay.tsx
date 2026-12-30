@@ -72,6 +72,18 @@ export default function ScannerOverlay({
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    // Conditional UI (e.g. the permission alert unmounting on retry) can drop
+    // focus to <body>; pull it back inside while the dialog is still open.
+    if (dialog.contains(document.activeElement)) return;
+    const firstFocusable =
+      dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    (firstFocusable ?? dialog).focus();
+  }, [open, error, isScanning]);
+
+  useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         onClose();
