@@ -410,7 +410,7 @@ Expected: exit 0.
 - Consumes: Task 1's failing `a11y` audit tests, existing visual regression project/scripts (`test:e2e:visual`, `test:e2e:visual:update`), pinned Playwright Docker image `mcr.microsoft.com/playwright:v1.66.1-noble`.
 - Produces: AA-compliant `:root` tokens, legible scanner permission-denied dismiss button, regenerated committed visual baselines.
 
-- [ ] **Step 1: Update `:root` tokens in `src/app/globals.css`**
+- [x] **Step 1: Update `:root` tokens in `src/app/globals.css`**
 
 In the `:root` block change exactly:
 
@@ -432,7 +432,7 @@ In the `:root` block change exactly:
 
 Leave `--status-red*` and `.dark` tokens unchanged.
 
-- [ ] **Step 2: Fix scanner permission-denied dismiss button text color**
+- [x] **Step 2: Fix scanner permission-denied dismiss button text color**
 
 In `src/components/scanner-overlay.tsx`, the ghost dismiss button inside the `error === "permission_denied"` alert SHALL add `className="text-white"` so its text is legible on the black overlay:
 
@@ -448,25 +448,25 @@ In `src/components/scanner-overlay.tsx`, the ghost dismiss button inside the `er
 </Button>
 ```
 
-- [ ] **Step 3: Run a11y tests to confirm GREEN**
+- [x] **Step 3: Run a11y tests to confirm GREEN**
 
 Run: `mise exec node@22 -- npm run build && mise exec node@22 -- PW_PROD_SERVER=1 npx playwright test --project=a11y`
 
 Expected: PASS — all audit tests and waiver filter tests green with empty `A11Y_WAIVERS`.
 
-- [ ] **Step 4: Confirm visual regression tests fail on color changes (RED signal from existing gate)**
+- [x] **Step 4: Confirm visual regression tests fail on color changes (RED signal from existing gate)**
 
 Run: `mise exec node@22 -- PW_PROD_SERVER=1 npx playwright test --project=visual` (build already done above)
 
 Expected: FAIL — screenshot mismatches in states using the changed colors (home/empty/results), proving the visual gate detects the intentional token update.
 
-- [ ] **Step 5: Regenerate macOS visual baselines**
+- [x] **Step 5: Regenerate macOS visual baselines**
 
 Run: `mise exec node@22 -- PW_PROD_SERVER=1 npx playwright test --project=visual --update-snapshots`
 
 Expected: PASS and `e2e/visual/visual.spec.ts-snapshots/*-darwin.png` updated in working tree.
 
-- [ ] **Step 6: Regenerate Linux visual baselines in the pinned Playwright Docker image**
+- [x] **Step 6: Regenerate Linux visual baselines in the pinned Playwright Docker image**
 
 Run the documented Docker command from `README.md`:
 
@@ -482,7 +482,7 @@ docker run --rm \
 
 Expected: PASS; `e2e/visual/visual.spec.ts-snapshots/*-linux.png` updated.
 
-- [ ] **Step 7: Verify Linux visual tests pass in the pinned container without update**
+- [x] **Step 7: Verify Linux visual tests pass in the pinned container without update**
 
 Run:
 
@@ -498,13 +498,13 @@ docker run --rm \
 
 Expected: PASS (all 6 visual tests green against committed `-linux` baselines).
 
-- [ ] **Step 8: Verify local visual tests and quality gates pass**
+- [x] **Step 8: Verify local visual tests and quality gates pass**
 
 Run: `mise exec node@22 -- npm run build && mise exec node@22 -- PW_PROD_SERVER=1 npx playwright test --project=visual && mise exec node@22 -- npm run test:coverage && mise exec node@22 -- npm run lint && mise exec node@22 -- npx tsc --noEmit`
 
 Expected: all exit 0; Vitest coverage ≥80% lines/branches; no `vitest.config.ts` changes; scanner-overlay unit tests still pass (if any fail due to DOM/class snapshot adapt only to the added class, not behavior).
 
-- [ ] **Commit:** `fix(ui): meet WCAG AA contrast for callout, status, and scanner buttons`
+- [x] **Commit:** `fix(ui): meet WCAG AA contrast for callout, status, and scanner buttons`
 
 ---
 
