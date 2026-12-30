@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [
     {
       name: "smoke",
-      testIgnore: /visual\//,
+      testIgnore: [/visual\//, /a11y\//],
       use: { ...devices["Desktop Chrome"] },
       fullyParallel: false,
       workers: 1,
@@ -32,7 +32,7 @@ export default defineConfig({
     },
     {
       name: "exhaustive",
-      testIgnore: /visual\//,
+      testIgnore: [/visual\//, /a11y\//],
       use: { ...devices["Desktop Chrome"] },
       fullyParallel: true,
     },
@@ -43,6 +43,23 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 720 },
         deviceScaleFactor: 1,
+      },
+      fullyParallel: false,
+      workers: 1,
+      timeout: 30000,
+    },
+    {
+      name: "a11y",
+      testDir: "./e2e/a11y",
+      use: {
+        ...devices["Desktop Chrome"],
+        permissions: ["camera"],
+        launchOptions: {
+          args: [
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+          ],
+        },
       },
       fullyParallel: false,
       workers: 1,
