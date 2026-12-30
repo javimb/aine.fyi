@@ -248,7 +248,7 @@ Expected: exit 0.
 - Consumes: `visual` Playwright project and `PW_PROD_SERVER` flag from Task 1.
 - Produces: npm scripts `test:e2e:visual` and `test:e2e:visual:update`; CI step `Visual regression tests` in the `e2e` job; Linux baselines committed under `e2e/visual/visual.spec.ts-snapshots/`.
 
-- [ ] **Step 1: Add visual npm scripts to `package.json`**
+- [x] **Step 1: Add visual npm scripts to `package.json`**
 
 In `scripts`, add after `test:e2e:exhaustive`:
 
@@ -259,7 +259,7 @@ In `scripts`, add after `test:e2e:exhaustive`:
 
 `No new test: package scripts are tooling configuration with no unit-test seam; verified by running npm run test:e2e:visual and npm run test:coverage.`
 
-- [ ] **Step 2: Add visual regression step to `.github/workflows/ci.yml`**
+- [x] **Step 2: Add visual regression step to `.github/workflows/ci.yml`**
 
 In the `e2e` job, after `E2E tests (smoke then exhaustive)` add:
 
@@ -270,7 +270,7 @@ In the `e2e` job, after `E2E tests (smoke then exhaustive)` add:
 
 `No new test: GitHub Actions step configuration has no unit-test seam; verified by the existing CI workflow semantics and local visual run.`
 
-- [ ] **Step 3: Document visual tests and baseline update commands in `README.md`**
+- [x] **Step 3: Document visual tests and baseline update commands in `README.md`**
 
 In the `Available Scripts` table add:
 
@@ -298,13 +298,13 @@ docker run --rm \
 
 `No new test: README documentation has no unit-test seam; verified by command execution.`
 
-- [ ] **Step 4: Generate Linux baselines in the pinned Playwright Docker image**
+- [x] **Step 4: Generate Linux baselines in the pinned Playwright Docker image**
 
 Run the Docker command documented in Step 3.
 
 Expected: PASS; `e2e/visual/visual.spec.ts-snapshots/*-linux.png` files created (or updated) in the working tree.
 
-- [ ] **Step 5: Verify Linux visual tests pass in the pinned container**
+- [x] **Step 5: Verify Linux visual tests pass in the pinned container**
 
 Run:
 
@@ -320,19 +320,19 @@ docker run --rm \
 
 Expected: PASS, all visual tests green against the committed `-linux` baselines.
 
-- [ ] **Step 6: Verify local visual script and all quality gates**
+- [x] **Step 6: Verify local visual script and all quality gates**
 
 Run: `npm run test:e2e:visual && npm run test:coverage && npm run lint && npx tsc --noEmit && npm run build`
 
 Expected: all exit 0; Vitest coverage remains ≥80% lines and branches; no changes to `vitest.config.ts` or `src/`.
 
-- [ ] **Step 7: Validate OpenSpec artifacts**
+- [x] **Step 7: Validate OpenSpec artifacts**
 
 Run: `openspec validate --all --strict --json`
 
 Expected: all items valid.
 
-- [ ] **Commit:** `ci(e2e): run visual regression tests in CI and document baselines`
+- [x] **Commit:** `ci(e2e): run visual regression tests in CI and document baselines`
 
 ---
 
