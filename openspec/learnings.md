@@ -25,7 +25,7 @@
 - **Status**: pending
 - **Severity**: 🟡
 - **Destination**: AGENTS.md
-- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `a97f7ac`, PR pending)
+- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `a97f7ac`, PR [#49](https://github.com/javimb/aine.fyi/pull/49))
 - **Occurrences**: 1
 
 > **Why**: Clicking Retry cleared `error` synchronously and unmounted the focused alert button, dropping focus to `<body>` while the scanner dialog was still open; the Tab trap only recovered on the next keypress. Task 2's deferred "retry test doesn't assert focus after retry" hid this until the final whole-branch review caught it as Important (`a97f7ac`).
@@ -38,7 +38,7 @@
 - **Status**: pending
 - **Severity**: 📌
 - **Destination**: AGENTS.md
-- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `e9e3d6e`, PR pending)
+- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `e9e3d6e`, PR [#49](https://github.com/javimb/aine.fyi/pull/49))
 - **Occurrences**: 1
 
 > **Why**: Both new delta specs exceeded the validator's 500-char requirement-text limit and introduced new strict-validation WARNINGs, even though the plan expected only pre-existing notes; they had to be trimmed during the final fix wave (`e9e3d6e`).
@@ -51,7 +51,7 @@
 - **Status**: pending
 - **Severity**: 📌
 - **Destination**: AGENTS.md
-- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `9411798`, PR pending)
+- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `9411798`, PR [#49](https://github.com/javimb/aine.fyi/pull/49))
 - **Occurrences**: 1
 
 > **Why**: The plan's assumed empty-results copy differed from the real i18n string, so the test settled for a prefix assertion that would pass even if the rest of the message changed; the final review recommended importing `messages/es-ES.json` for text constants (existing specs share the drift).
