@@ -43,7 +43,7 @@
 - Consumes: existing `/api/cima*` response shape `SearchResult` from `src/components/search-bar.tsx`; existing `e2e/exhaustive/search.spec.ts` route-mock pattern.
 - Produces: Playwright project named `visual`; npm/CLI command `npx playwright test --project=visual`; env flag `PW_PROD_SERVER=1` that makes `webServer` run `npm run start`.
 
-- [ ] **Step 1: Write the visual regression spec**
+- [x] **Step 1: Write the visual regression spec**
 
 Create `e2e/visual/visual.spec.ts`:
 
@@ -136,7 +136,7 @@ test.describe("visual regression", () => {
 });
 ```
 
-- [ ] **Step 2: Update `playwright.config.ts` with the visual project and production-server flag**
+- [x] **Step 2: Update `playwright.config.ts` with the visual project and production-server flag**
 
 Change `playwright.config.ts` to:
 
@@ -200,37 +200,37 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 3: Run visual test to confirm RED (missing baselines)**
+- [x] **Step 3: Run visual test to confirm RED (missing baselines)**
 
 Run: `npm run build && PW_PROD_SERVER=1 npx playwright test --project=visual`
 
 Expected: FAIL — Playwright reports missing snapshots / writes actual screenshots for comparison (no committed baselines yet).
 
-- [ ] **Step 4: Generate local platform baselines**
+- [x] **Step 4: Generate local platform baselines**
 
 Run: `PW_PROD_SERVER=1 npx playwright test --project=visual --update-snapshots`
 
 Expected: PASS and snapshot PNG files created under `e2e/visual/visual.spec.ts-snapshots/` for the local platform (`-darwin.png` on macOS).
 
-- [ ] **Step 5: Confirm visual tests pass without update**
+- [x] **Step 5: Confirm visual tests pass without update**
 
 Run: `PW_PROD_SERVER=1 npx playwright test --project=visual`
 
 Expected: PASS, all visual tests green.
 
-- [ ] **Step 6: Confirm existing projects still exclude visual tests**
+- [x] **Step 6: Confirm existing projects still exclude visual tests**
 
 Run: `npx playwright test --project=smoke --list && npx playwright test --project=exhaustive --list`
 
 Expected: `smoke` lists only `smoke.spec.ts` tests; `exhaustive` lists only `exhaustive/search.spec.ts` tests; neither lists `visual.spec.ts`.
 
-- [ ] **Step 7: Lint and typecheck**
+- [x] **Step 7: Lint and typecheck**
 
 Run: `npm run lint && npx tsc --noEmit`
 
 Expected: exit 0.
 
-- [ ] **Commit:** `feat(e2e): add Playwright visual regression project and specs`
+- [x] **Commit:** `feat(e2e): add Playwright visual regression project and specs`
 
 ---
 
@@ -264,8 +264,8 @@ In `scripts`, add after `test:e2e:exhaustive`:
 In the `e2e` job, after `E2E tests (smoke then exhaustive)` add:
 
 ```yaml
-      - name: Visual regression tests
-        run: npx playwright test --project=visual
+- name: Visual regression tests
+  run: npx playwright test --project=visual
 ```
 
 `No new test: GitHub Actions step configuration has no unit-test seam; verified by the existing CI workflow semantics and local visual run.`
@@ -275,8 +275,8 @@ In the `e2e` job, after `E2E tests (smoke then exhaustive)` add:
 In the `Available Scripts` table add:
 
 ```markdown
-| `npm run test:e2e:visual`        | Run Playwright visual regression tests        |
-| `npm run test:e2e:visual:update` | Update local visual regression baselines      |
+| `npm run test:e2e:visual` | Run Playwright visual regression tests |
+| `npm run test:e2e:visual:update` | Update local visual regression baselines |
 ```
 
 Add a `### Visual Regression Tests` section under Development Setup explaining:
