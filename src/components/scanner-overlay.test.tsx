@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
@@ -137,5 +138,163 @@ describe("ScannerOverlay", () => {
     );
 
     expect(getByText("Escaneando...")).toBeInTheDocument();
+  });
+
+  it("moves focus to the close button when opened and restores it on close", async () => {
+    function FocusHarness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Abrir escáner
+          </button>
+          <ScannerOverlay
+            {...defaultProps}
+            open={open}
+            onClose={() => setOpen(false)}
+          />
+        </>
+      );
+    }
+
+    const { getByRole, queryByRole } = renderWithProvider(<FocusHarness />);
+    const user = userEvent.setup();
+    const trigger = getByRole("button", { name: "Abrir escáner" });
+
+    await user.click(trigger);
+    const dialog = getByRole("dialog");
+    const closeButton = within(dialog).getByRole("button", {
+      name: "Cerrar escáner",
+    });
+    expect(closeButton).toHaveFocus();
+
+    await user.click(closeButton);
+    expect(queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("traps Tab and Shift+Tab focus within the overlay in permission-denied state", async () => {
+    const { getByRole } = renderWithProvider(
+      <ScannerOverlay
+        {...defaultProps}
+        isScanning={false}
+        error="permission_denied"
+      />,
+    );
+    const user = userEvent.setup();
+    const dialog = getByRole("dialog");
+    // In permission-denied state there are two "Cerrar escáner" buttons:
+    // the top-right close button (first in DOM order) and the alert dismiss button.
+    const closeButtons = within(dialog).getAllByRole("button", {
+      name: "Cerrar escáner",
+    });
+    const closeButton = closeButtons[0];
+    const retryButton = within(dialog).getByRole("button", {
+      name: "Reintentar",
+    });
+    const alert = within(dialog).getByRole("alert");
+    const dismissButton = within(alert).getByRole("button", {
+      name: "Cerrar escáner",
+    });
+
+    expect(closeButton).toHaveFocus();
+    await user.tab();
+    expect(retryButton).toHaveFocus();
+    await user.tab();
+    expect(dismissButton).toHaveFocus();
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(dismissButton).toHaveFocus();
+  });
+
+  it("recovers focus inside the dialog when the permission-denied alert unmounts after retry", () => {
+    const { getByRole, queryByRole, rerender } = renderWithProvider(
+      <ScannerOverlay
+        {...defaultProps}
+        isScanning={false}
+        error="permission_denied"
+      />,
+    );
+    const dialog = getByRole("dialog");
+    const retryButton = within(dialog).getByRole("button", {
+      name: "Reintentar",
+    });
+    retryButton.focus();
+    expect(retryButton).toHaveFocus();
+
+    rerender(
+      <NextIntlClientProvider locale="es-ES" messages={messages}>
+        <ScannerOverlay {...defaultProps} isScanning={true} error={null} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(queryByRole("alert")).toBeNull();
+    expect(
+      within(dialog).getByRole("button", { name: "Cerrar escáner" }),
+    ).toHaveFocus();
+  });
+
+  it("keeps focus inside the dialog when a failed retry remounts the alert", () => {
+    const { getByRole, rerender } = renderWithProvider(
+      <ScannerOverlay
+        {...defaultProps}
+        isScanning={false}
+        error="permission_denied"
+      />,
+    );
+    const dialog = getByRole("dialog");
+    const retryButton = within(dialog).getByRole("button", {
+      name: "Reintentar",
+    });
+    retryButton.focus();
+    expect(retryButton).toHaveFocus();
+
+    rerender(
+      <NextIntlClientProvider locale="es-ES" messages={messages}>
+        <ScannerOverlay {...defaultProps} isScanning={false} error={null} />
+      </NextIntlClientProvider>,
+    );
+    rerender(
+      <NextIntlClientProvider locale="es-ES" messages={messages}>
+        <ScannerOverlay
+          {...defaultProps}
+          isScanning={false}
+          error="permission_denied"
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(within(dialog).getByRole("alert")).toBeInTheDocument();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+
+  it("keeps focus trapped when the dialog container itself is focused", async () => {
+    const { getByRole } = renderWithProvider(
+      <>
+        <button type="button">Fuera</button>
+        <ScannerOverlay
+          {...defaultProps}
+          isScanning={false}
+          error="permission_denied"
+        />
+      </>,
+    );
+    const user = userEvent.setup();
+    const dialog = getByRole("dialog");
+    const alert = within(dialog).getByRole("alert");
+    const closeButton = within(dialog).getAllByRole("button", {
+      name: "Cerrar escáner",
+    })[0];
+    const dismissButton = within(alert).getByRole("button", {
+      name: "Cerrar escáner",
+    });
+
+    dialog.focus();
+    expect(dialog).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(dismissButton).toHaveFocus();
+    await user.tab();
+    expect(closeButton).toHaveFocus();
   });
 });
