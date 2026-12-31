@@ -25,7 +25,7 @@
 - **Status**: pending
 - **Severity**: 🟡
 - **Destination**: AGENTS.md
-- **Origins**: [persist-search-query-in-url](changes/archive/2026-12-31-persist-search-query-in-url/retrospective.md) (commit `af506be`, PR pending)
+- **Origins**: [persist-search-query-in-url](changes/archive/2026-12-31-persist-search-query-in-url/retrospective.md) (commit `af506be`, PR [#53](https://github.com/javimb/aine.fyi/pull/53))
 - **Occurrences**: 1
 
 > **Why**: Task 1 trimmed the query for `pushState` and the API call but never wrote it back into the input; tests only checked the URL/request and missed the spec requirement that the input shows the trimmed query. The final whole-branch review caught it (`af506be`).
