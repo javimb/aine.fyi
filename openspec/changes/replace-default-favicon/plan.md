@@ -43,7 +43,7 @@
 - Consumes: existing `generateMetadata()` in `src/app/layout.tsx` returning `{ title, description, openGraph }`.
 - Produces: `generateMetadata()` also returning `icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "any" }], shortcut: "/favicon.ico" }`; static assets `/icon.svg` and `/favicon.ico` in `public/`.
 
-- [ ] **Step 1: Write failing metadata icon tests in `src/app/layout.test.tsx`**
+- [x] **Step 1: Write failing metadata icon tests in `src/app/layout.test.tsx`**
 
 Append inside `describe("RootLayout", ...)`:
 
@@ -65,7 +65,7 @@ Run: `mise exec node@22 -- npx vitest run src/app/layout.test.tsx`
 
 Expected: FAIL — `metadata.icons` is `undefined` (RED).
 
-- [ ] **Step 2: Create `public/icon.svg`**
+- [x] **Step 2: Create `public/icon.svg`**
 
 Write exactly:
 
@@ -76,7 +76,7 @@ Write exactly:
 </svg>
 ```
 
-- [ ] **Step 3: Generate `public/favicon.ico` (16×16 + 32×32 PNG entries, no dependencies)**
+- [x] **Step 3: Generate `public/favicon.ico` (16×16 + 32×32 PNG entries, no dependencies)**
 
 Create a temporary script outside the repo and run it:
 
@@ -197,13 +197,13 @@ file public/favicon.ico
 
 Expected: `file` reports MS Windows icon resource with 2 icons (16×16 PNG + 32×32 PNG RGBA), file starts with ICO magic `00 00 01 00`.
 
-- [ ] **Step 4: Remove default create-next-app assets**
+- [x] **Step 4: Remove default create-next-app assets**
 
 Run: `git rm src/app/favicon.ico public/next.svg public/vercel.svg public/globe.svg public/file.svg public/window.svg`
 
 Expected: files deleted; only `public/icon.svg` and `public/favicon.ico` remain in `public/`.
 
-- [ ] **Step 5: Declare icons in `generateMetadata()` in `src/app/layout.tsx`**
+- [x] **Step 5: Declare icons in `generateMetadata()` in `src/app/layout.tsx`**
 
 Inside the returned metadata object, after `description` and before `openGraph`, add:
 
@@ -221,7 +221,7 @@ Run: `mise exec node@22 -- npx vitest run src/app/layout.test.tsx`
 
 Expected: PASS (GREEN).
 
-- [ ] **Step 6: Run full unit checks**
+- [x] **Step 6: Run full unit checks**
 
 ```bash
 mise exec node@22 -- npm run test:coverage
@@ -231,7 +231,7 @@ mise exec node@22 -- npm run lint
 
 Expected: full suite passes, coverage thresholds met (no decrease), typecheck/lint exit 0 (1 pre-existing `layout.tsx` unused-import warning allowed).
 
-- [ ] **Commit:** `feat(branding): replace default favicon with project icon`
+- [x] **Commit:** `feat(branding): replace default favicon with project icon`
 
 ---
 
