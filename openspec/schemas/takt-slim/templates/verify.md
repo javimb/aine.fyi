@@ -16,7 +16,6 @@
 
 <!-- Add this line only when a PR carries the code. For a PR URL input, it is
 that PR. For code on a branch, it is the PR that carries that code. -->
-
 **Code PR:** `<pr-url or #number>`
 
 ---
@@ -27,8 +26,8 @@ For every requirement in `specs/**/spec.md`, cite a `path:line` in the code that
 confirms it. A requirement the code only partly confirms is a caveat, never a
 silent drop. If there are no deltas, record `N/A — no deltas`.
 
-| Capability | Requirement | Evidence (`path:line`) | Assessment         |
-| ---------- | ----------- | ---------------------- | ------------------ |
+| Capability | Requirement | Evidence (`path:line`) | Assessment |
+| ---------- | ----------- | ---------------------- | ---------- |
 | —          | —           | —                      | confirmed / caveat |
 
 **Caveats**:
@@ -42,8 +41,8 @@ silent drop. If there are no deltas, record `N/A — no deltas`.
 Existing requirements in `openspec/specs/*/spec.md` that the code now contradicts
 and that no delta addresses. Any one is a FAIL.
 
-| Capability | Requirement | Code behavior contradicting it | Decision                                                |
-| ---------- | ----------- | ------------------------------ | ------------------------------------------------------- |
+| Capability | Requirement | Code behavior contradicting it | Decision |
+| ---------- | ----------- | ------------------------------ | -------- |
 | —          | —           | —                              | spec is wrong → re-run `specs` / code is the bug → FAIL |
 
 **Resolution** (person decides which side is wrong):
