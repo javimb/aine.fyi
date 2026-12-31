@@ -47,7 +47,7 @@
 - Consumes: Prettier 3.8 config (`.prettierrc`) and current `.prettierignore`.
 - Produces: formatted tree where `npx prettier --check .` exits 0 with no content changes outside formatting.
 
-- [ ] **Step 1: Format the existing drift files**
+- [x] **Step 1: Format the existing drift files**
 
 `No new test: formatting-only commit; verified by `npx prettier --check .` exiting 0 and diff inspection below.`
 
@@ -67,7 +67,7 @@ mise exec node@22 -- npx prettier --write \
   openspec/schemas/takt/schema.yaml
 ```
 
-- [ ] **Step 2: Verify formatting-only scope**
+- [x] **Step 2: Verify formatting-only scope**
 
 Run:
 
@@ -79,7 +79,7 @@ openspec validate --all --json
 
 Expected: Prettier exits 0; diff touches only the 10 listed files; OpenSpec validation remains 12/12 specs valid (or current valid count) with no new errors; review diff contains only whitespace/Markdown/YAML layout changes.
 
-- [ ] **Commit:** `style: apply Prettier formatting to existing files`
+- [x] **Commit:** `style: apply Prettier formatting to existing files`
 
 ---
 
