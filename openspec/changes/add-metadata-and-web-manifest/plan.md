@@ -46,7 +46,7 @@
 - Consumes: existing `generateMetadata()` in `src/app/layout.tsx` returning `{ title, description, icons, openGraph }`.
 - Produces: `generateMetadata()` also returning `metadataBase: new URL("https://aine.fyi")`, `robots: { index: true, follow: true }`, `alternates: { canonical: "/" }`, `manifest: "/manifest.webmanifest"`, `openGraph` with `url: "/"`, `type: "website"`, `siteName: title`, `images: [{ url: "/og-image.png", width: 1200, height: 630, alt: title, type: "image/png" }]`, and `twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] }`; static assets `/manifest.webmanifest`, `/icon-192.png`, `/icon-512.png`, `/og-image.png` in `public/`.
 
-- [ ] **Step 1: Write failing metadata test in `src/app/layout.test.tsx`**
+- [x] **Step 1: Write failing metadata test in `src/app/layout.test.tsx`**
 
 Append inside `describe("RootLayout", ...)`:
 
@@ -85,7 +85,7 @@ Run: `mise exec node@22 -- npx vitest run src/app/layout.test.tsx`
 
 Expected: FAIL — `metadata.metadataBase` is `undefined` (RED).
 
-- [ ] **Step 2: Generate committed PNG assets with a temporary zero-dependency script**
+- [x] **Step 2: Generate committed PNG assets with a temporary zero-dependency script**
 
 Create and run a temporary script outside the repo (do NOT commit the script):
 
@@ -219,7 +219,7 @@ file public/icon-192.png public/icon-512.png public/og-image.png
 
 Expected: `file` reports PNG image data 192 x 192 RGBA, 512 x 512 RGBA, and 1200 x 630 RGBA.
 
-- [ ] **Step 3: Create `public/manifest.webmanifest`**
+- [x] **Step 3: Create `public/manifest.webmanifest`**
 
 Write exactly:
 
@@ -247,7 +247,7 @@ Write exactly:
 }
 ```
 
-- [ ] **Step 4: Update `generateMetadata()` in `src/app/layout.tsx`**
+- [x] **Step 4: Update `generateMetadata()` in `src/app/layout.tsx`**
 
 Replace the returned object in `generateMetadata()` with:
 
@@ -299,7 +299,7 @@ Run: `mise exec node@22 -- npx vitest run src/app/layout.test.tsx`
 
 Expected: PASS (GREEN).
 
-- [ ] **Step 5: Run full unit checks**
+- [x] **Step 5: Run full unit checks**
 
 ```bash
 mise exec node@22 -- npm run test:coverage
@@ -309,7 +309,7 @@ mise exec node@22 -- npm run lint
 
 Expected: full suite passes, coverage thresholds met (no decrease), typecheck/lint exit 0 (1 pre-existing `layout.tsx` unused-import warning allowed).
 
-- [ ] **Commit:** `feat(metadata): add site metadata, social image and web manifest`
+- [x] **Commit:** `feat(metadata): add site metadata, social image and web manifest`
 
 ---
 
