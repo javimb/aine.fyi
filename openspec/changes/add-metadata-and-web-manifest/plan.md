@@ -128,18 +128,11 @@ function iconPixel(x, y) {
 }
 
 function ogPixel(x, y) {
-  if (
-    insideRotatedRoundedRect(
-      x,
-      y,
-      0.5,
-      0.5,
-      360 / 1200,
-      230 / 1200,
-      115 / 1200,
-      -45,
-    )
-  ) {
+  // Scale normalized coordinates to the 1200×630 pixel canvas so the
+  // rotation and capsule metrics stay uniform on both axes.
+  const px = x * 1200;
+  const py = y * 630;
+  if (insideRotatedRoundedRect(px, py, 600, 315, 360, 230, 115, -45)) {
     return [...WHITE, 255];
   }
   return [...BLUE, 255];
@@ -337,10 +330,18 @@ import messages from "../../messages/es-ES.json";
 const publicFile = (name: string) =>
   fs.readFileSync(path.join(process.cwd(), "public", name));
 
-const pngSize = (bytes: Buffer) => ({
-  width: bytes.readUInt32BE(16),
-  height: bytes.readUInt32BE(20),
-});
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+
+const pngSize = (bytes: Buffer) => {
+  expect(bytes.subarray(0, 8)).toEqual(PNG_SIGNATURE);
+  expect(bytes.subarray(12, 16).toString("ascii")).toBe("IHDR");
+  return {
+    width: bytes.readUInt32BE(16),
+    height: bytes.readUInt32BE(20),
+  };
+};
 
 test.describe("site metadata and web manifest", () => {
   test("serves manifest and committed icon/preview PNG assets with expected dimensions", async ({
@@ -381,10 +382,16 @@ test.describe("site metadata and web manifest", () => {
     page,
   }) => {
     await page.goto("/");
-    const content = (selector: string) =>
-      page.locator(selector).first().getAttribute("content");
-    const href = (selector: string) =>
-      page.locator(selector).first().getAttribute("href");
+    const content = async (selector: string) => {
+      const locator = page.locator(selector);
+      await expect(locator).toHaveCount(1);
+      return locator.getAttribute("content");
+    };
+    const href = async (selector: string) => {
+      const locator = page.locator(selector);
+      await expect(locator).toHaveCount(1);
+      return locator.getAttribute("href");
+    };
 
     expect(await href('head link[rel="canonical"]')).toBe("https://aine.fyi");
     expect(await href('head link[rel="manifest"]')).toBe(
@@ -409,6 +416,13 @@ test.describe("site metadata and web manifest", () => {
     );
     expect(await content('head meta[property="og:image:width"]')).toBe("1200");
     expect(await content('head meta[property="og:image:height"]')).toBe("630");
+    expect(await content('head meta[property="og:image:alt"]')).toBe(
+      messages.app.title,
+    );
+    expect(await content('head meta[property="og:image:type"]')).toBe(
+      "image/png",
+    );
+    expect(await content('head meta[property="og:locale"]')).toBe("es_ES");
     expect(await content('head meta[name="twitter:card"]')).toBe(
       "summary_large_image",
     );
