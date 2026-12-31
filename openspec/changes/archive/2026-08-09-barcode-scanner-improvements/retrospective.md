@@ -42,15 +42,15 @@ e98f0b1 feat(validate): add EAN-13 checksum validation function
 
 ## 3. Plan deviations
 
-| Plan task | What changed | Why |
-|-----------|--------------|-----|
-| 2.5 | Amended commit to include stale closure fix for `confirmationThresholdRef` | Code quality review caught a real bug: reading `options?.confirmationThreshold` from closure instead of ref |
-| 4.3 | Skipped (no commit needed) | Lint and coverage passed clean, no fixes required |
+| Plan task | What changed                                                               | Why                                                                                                         |
+| --------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 2.5       | Amended commit to include stale closure fix for `confirmationThresholdRef` | Code quality review caught a real bug: reading `options?.confirmationThreshold` from closure instead of ref |
+| 4.3       | Skipped (no commit needed)                                                 | Lint and coverage passed clean, no fixes required                                                           |
 
 ## 4. Skill / workflow compliance
 
 | Skill                                            | Used |
-|--------------------------------------------------|------|
+| ------------------------------------------------ | ---- |
 | superpowers:using-git-worktrees                  | ✓    |
 | superpowers:subagent-driven-development          | ✓    |
 | (transitive) superpowers:test-driven-development | ✓    |
@@ -72,6 +72,7 @@ e98f0b1 feat(validate): add EAN-13 checksum validation function
 ## 6. Promote candidates → long-term learning
 
 - [ ] 🟡 **Always use refs for options read inside callbacks** → **Promote to memory** (type: feedback)
+
   > **Why**: `confirmationThreshold` was read from closure causing a stale reference bug; the existing pattern (`onDetectedRef`) was correct but not followed for the new option
   > **How to apply**: When adding options to React hooks that are consumed inside callbacks/useCallbacks, always create a corresponding ref and sync it via useEffect, matching the onDetectedRef pattern
 

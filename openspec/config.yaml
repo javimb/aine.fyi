@@ -8,6 +8,6 @@ context: |
 
 rules:
   tasks:
-    - 'TDD is mandatory: every impl task MUST have a preceding failing test task'
+    - "TDD is mandatory: every impl task MUST have a preceding failing test task"
     - 'After each task group, include a "Commit: <summary>" checkbox task using conventional commits format'
     - 'The final task group MUST be named "Push and Create PR" with tasks: push branch to remote, create pull request via gh CLI'
