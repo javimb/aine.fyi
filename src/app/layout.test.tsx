@@ -113,4 +113,33 @@ describe("RootLayout", () => {
       shortcut: "/favicon.ico",
     });
   });
+
+  it("generateMetadata sets production metadataBase, robots, canonical, social cards, and manifest", async () => {
+    const { generateMetadata } = await import("./layout");
+    const metadata = await generateMetadata();
+    expect(metadata.metadataBase?.toString()).toBe("https://aine.fyi/");
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.alternates?.canonical).toBe("/");
+    expect(metadata.manifest).toBe("/manifest.webmanifest");
+    expect(metadata.openGraph).toMatchObject({
+      url: "/",
+      type: "website",
+      siteName: "¿Es un AINE?",
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "¿Es un AINE?",
+          type: "image/png",
+        },
+      ],
+    });
+    expect(metadata.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: "¿Es un AINE?",
+      description: "Comprueba si un medicamento contiene algún AINE",
+      images: ["/og-image.png"],
+    });
+  });
 });
