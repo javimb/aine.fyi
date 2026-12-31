@@ -44,6 +44,32 @@
 > **Why**: `openspec instructions apply --json` returned no `operationGuidance`, so controllers had to reconstruct PR review-risk/checklist guidance from `config.context` and the schema template on every change; this will recur across the remaining batch changes.
 > **How to apply**: When preparing the next change in this repo, add `operations.apply.guidance` entries under `openspec/config.yaml` (review risk tier rule and checklist entries) so apply instructions and PR bodies carry them automatically.
 
+<a id="modify-conflicting-requirements-in-delta-specs"></a>
+
+### modify-conflicting-requirements-in-delta-specs — Before adding an ADDED delta requirement, check the main spec for existing requirements that assert the old behavior; use MODIFIED Requirements for each conflicting requirement
+
+- **Status**: pending
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [clarify-playwright-ci-workers](changes/archive/2026-12-31-clarify-playwright-ci-workers/retrospective.md) (commit `9864985`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: The initial ADDED delta requirement for explicit CI exhaustive workers coexisted with two unqualified main-spec requirements asserting parallel exhaustive workers (`quality-pipeline` lines 214-226 and 377-389); archiving would have created contradictory normative claims, and only the final whole-branch review caught it (`c3e33f4`).
+> **How to apply**: When authoring `openspec/changes/<name>/specs/*/spec.md`, search the target `openspec/specs/<capability>/spec.md` for requirements/scenarios covering the same behavior. If new behavior narrows or contradicts an existing requirement, use `## MODIFIED Requirements` and restate each conflicting requirement with its existing scenarios and updated text (keep paragraphs <500 chars and run `openspec validate <change> --strict --json`).
+
+<a id="preserve-scenario-names-in-modified-requirements"></a>
+
+### preserve-scenario-names-in-modified-requirements — When modifying an existing requirement in a delta spec, preserve all existing scenario names (update their THEN text instead of renaming)
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [clarify-playwright-ci-workers](changes/archive/2026-12-31-clarify-playwright-ci-workers/retrospective.md) (commit `9864985`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: Renaming `Exhaustive project runs in parallel` to `Exhaustive project runs in parallel locally and serially in CI` in a MODIFIED delta failed `openspec validate --strict` because archive refuses to drop existing scenario names (`fix-report.md`, `c3e33f4`).
+> **How to apply**: When writing `## MODIFIED Requirements` that restates an existing requirement, copy every existing `#### Scenario:` heading verbatim and update only its WHEN/THEN lines; add new scenario names for new behavior instead of renaming old ones.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>
