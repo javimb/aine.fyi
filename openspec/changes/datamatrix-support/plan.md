@@ -183,7 +183,7 @@ Expected: exit 0.
 - Consumes: `deriveCnFromGs1(text: string): { cn: string; ean13: string } | null` from `src/lib/parse-gs1.ts` (Task 1); `validateBarcodeEAN13` from `src/lib/validate-barcode.ts`; `extractCnFromEan13` from `src/lib/query-detection.ts`.
 - Produces: unchanged hook public API (`useBarcodeScanner(containerId, options)` returning `{ isSupported, isScanning, lastDetected, error, startScanning, stopScanning }`) and `SCANNER_CONTAINER_ID`; `lastDetected`/`onDetected` emit canonical 13-digit EAN-13 for both formats.
 
-- [ ] **Step 1: Update the hook test mock and add failing DataMatrix tests**
+- [x] **Step 1: Update the hook test mock and add failing DataMatrix tests**
 
 In `src/hooks/use-barcode-scanner.test.ts`:
 
@@ -302,12 +302,12 @@ it("ignores invalid GS1 DataMatrix and continues to a valid barcode", async () =
 
 Keep all existing EAN-13 tests unchanged.
 
-- [ ] **Step 2: Run the hook tests to confirm RED**
+- [x] **Step 2: Run the hook tests to confirm RED**
 
 Run: `npx vitest run src/hooks/use-barcode-scanner.test.ts`
 Expected: FAIL — constructor call does not include `DATA_MATRIX` or `useBarCodeDetectorIfSupported: false`; DataMatrix payloads are ignored by the existing `/^\d{13}$/` gate.
 
-- [ ] **Step 3: Update `src/hooks/use-barcode-scanner.ts`**
+- [x] **Step 3: Update `src/hooks/use-barcode-scanner.ts`**
 
 Import `deriveCnFromGs1` from `@/lib/parse-gs1` and `extractCnFromEan13` from `@/lib/query-detection`. Add the normalizer:
 
@@ -360,22 +360,22 @@ Replace the `onSuccess` body's validation/confirmation block with canonical CN n
 
 Keep `confirmCountRef`/`confirmCodeRef` refs and reset-on-`startScanning` behavior; they now track the canonical 6-digit CN.
 
-- [ ] **Step 4: Run the hook and component tests to confirm GREEN**
+- [x] **Step 4: Run the hook and component tests to confirm GREEN**
 
 Run: `npx vitest run src/hooks/use-barcode-scanner.test.ts src/components/search-bar.test.tsx src/components/scanner-overlay.test.tsx`
 Expected: PASS, all cases green (existing EAN-13, overlay, and search-flow behavior unchanged).
 
-- [ ] **Step 5: Full automated verification**
+- [x] **Step 5: Full automated verification**
 
 Run: `npm run test:coverage` and `npx tsc --noEmit` and `npm run lint` and `npm run build`
 Expected: all exit 0; coverage does not decrease below thresholds (lines 80, branches 80).
 
-- [ ] **Step 6: Manual device smoke test**
+- [~] **Step 6: Manual device smoke test**
 
 On iOS and Android devices, scan a real medicine box GS1 DataMatrix and an EAN-13 pack.
 Expected: overlay shows live feed, valid scan flashes green and auto-closes, the canonical 13-digit EAN-13 populates the search input, and the CIMA result loads. `No new test: manual device check; automated parser and hook coverage is in Tasks 1-2.` If no physical device is available in this environment, mark this checkbox deferred (`[~]`) and record it in `verify.md` §7.
 
-- [ ] **Commit:** `feat(scanner): scan GS1 DataMatrix barcodes`
+- [x] **Commit:** `feat(scanner): scan GS1 DataMatrix barcodes`
 
 ---
 
