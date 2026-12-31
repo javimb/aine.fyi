@@ -176,13 +176,13 @@ Expected: unit tests pass (coverage ≥80/80), lint/tsc exit 0 (pre-existing war
 
 - No file changes beyond prior tasks plus verification/retrospective/archive artifacts created by the controller.
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `mise exec node@22 -- git push -u origin t3/issue-40`
 
 Expected: branch pushed to `origin/t3/issue-40`.
 
-- [ ] **Step 2: Create pull request via `gh` CLI**
+- [x] **Step 2: Create pull request via `gh` CLI**
 
 Run: `gh pr create --base t3/issue-41 --head t3/issue-40 --title "feat(classification): supplement missing ATC codes from CIMA" --body-file <generated PR body>`
 
