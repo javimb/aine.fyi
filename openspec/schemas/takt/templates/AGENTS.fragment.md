@@ -6,16 +6,15 @@ This repo uses [takt](https://github.com/javimb/takt) to bridge OpenSpec and Sup
 
 ### Entry routing
 
-
-| Trigger you observe                                                                        | What to do                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User starts a narrative "design discussion / let's brainstorm"                             | Run verbal `superpowers:brainstorming`, but **do NOT** write to `docs/superpowers/specs/`. Once the conversation converges per the 5 criteria below, promote to `/takt:new-change` |
-| User invokes `/takt:new-change` / `/takt:specs` / `/takt:implement` / `/takt:slim-change` / `/takt:archive` / `/takt:learnings` directly | Follow the schema's flow; artifact instructions inject at each step                                                                                                               |
-| Code already exists outside the full lifecycle (backfill or hotfix) or user invokes `/takt:slim-change` | Run `/takt:slim-change` on a `takt-slim` change: specs → verify → specs PR, then `/takt:archive`; no Superpowers skills, no planning/testing/reviewing code |
-| User hands over a batch source (roadmap path, GitHub issues URL/query, Jira/Linear export, pasted backlog) or invokes `/takt:batch` | Run `/takt:batch <source>`: normalize into a manifest, implement each change autonomously with stacked PRs, log decisions in `openspec/batches/YYYY-MM-DD-<slug>.md` (archived under `openspec/batches/archive/` when finished); never ask mid-run, never merge PRs |
-| User explicitly says bug fix / typo / config tweak / doc update                            | Direct PR — **do NOT** open a change (see skip rules below)                                                                                                                       |
-| User is mid-change                                                                         | Continue with `/takt:new-change`, `/takt:specs`, `/takt:implement`, or `/takt:archive` (run `/takt:status` when unsure)                                                                |
-| User wants to review retrospective promote candidates                                      | Run `/takt:learnings` to triage pending entries in `openspec/learnings.md` (promote / decline / keep pending); never block archive on them                                         |
+| Trigger you observe                                                                                                                      | What to do                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User starts a narrative "design discussion / let's brainstorm"                                                                           | Run verbal `superpowers:brainstorming`, but **do NOT** write to `docs/superpowers/specs/`. Once the conversation converges per the 5 criteria below, promote to `/takt:new-change`                                                                                  |
+| User invokes `/takt:new-change` / `/takt:specs` / `/takt:implement` / `/takt:slim-change` / `/takt:archive` / `/takt:learnings` directly | Follow the schema's flow; artifact instructions inject at each step                                                                                                                                                                                                 |
+| Code already exists outside the full lifecycle (backfill or hotfix) or user invokes `/takt:slim-change`                                  | Run `/takt:slim-change` on a `takt-slim` change: specs → verify → specs PR, then `/takt:archive`; no Superpowers skills, no planning/testing/reviewing code                                                                                                         |
+| User hands over a batch source (roadmap path, GitHub issues URL/query, Jira/Linear export, pasted backlog) or invokes `/takt:batch`      | Run `/takt:batch <source>`: normalize into a manifest, implement each change autonomously with stacked PRs, log decisions in `openspec/batches/YYYY-MM-DD-<slug>.md` (archived under `openspec/batches/archive/` when finished); never ask mid-run, never merge PRs |
+| User explicitly says bug fix / typo / config tweak / doc update                                                                          | Direct PR — **do NOT** open a change (see skip rules below)                                                                                                                                                                                                         |
+| User is mid-change                                                                                                                       | Continue with `/takt:new-change`, `/takt:specs`, `/takt:implement`, or `/takt:archive` (run `/takt:status` when unsure)                                                                                                                                             |
+| User wants to review retrospective promote candidates                                                                                    | Run `/takt:learnings` to triage pending entries in `openspec/learnings.md` (promote / decline / keep pending); never block archive on them                                                                                                                          |
 
 ### Leveraging superpowers:subagent-driven-development for implementation
 
@@ -23,12 +22,10 @@ On `/takt:implement`, the schema's apply instruction always invokes **superpower
 
 ### When NOT to use takt (direct PR)
 
-
-| Scenario                                                                                                              | Direct PR?  |
-| --------------------------------------------------------------------------------------------------------------------- | ----------- |
-| New feature / new capability / architectural change / breaking change                                                 | ❌ Use takt   |
+| Scenario                                                                                                              | Direct PR?   |
+| --------------------------------------------------------------------------------------------------------------------- | ------------ |
+| New feature / new capability / architectural change / breaking change                                                 | ❌ Use takt  |
 | Bug fix (no contract change) / test backfill / linter tweak / non-breaking upgrade / typo / docs / config value tweak | ✅ Direct PR |
-
 
 ### Verbal brainstorm → takt promotion criteria
 

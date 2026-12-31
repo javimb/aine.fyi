@@ -18,10 +18,10 @@ Report the status of an OpenSpec change using its schema. This is read-only and 
 
 **Slim change (`schemaName` is `takt-slim`).** Render the two slim phases:
 
-| Phase | Artifacts |
-| --- | --- |
-| `slim-change` | specs (optional), verify |
-| `archive` | — (the archive step itself; ◻ until archived) |
+| Phase         | Artifacts                                     |
+| ------------- | --------------------------------------------- |
+| `slim-change` | specs (optional), verify                      |
+| `archive`     | — (the archive step itself; ◻ until archived) |
 
 - `slim-change`: ✅ when `verify` is `done`; ⏳ when `specs` is `done` but `verify` is not; ◻ when none are `done`.
 - `archive`: ◻ while the change is active.
@@ -41,12 +41,12 @@ Print only the line and the next command; offer nothing else unless the user ask
 
 **Main change (any other schema).** Map the artifacts to the four phases:
 
-| Phase | Artifacts |
-| --- | --- |
-| `new-change` | brainstorm, design, proposal |
-| `specs+plan` | specs, plan |
-| `implement` | verify, retrospective (produced at the end of apply) |
-| `archive` | — (the archive step itself; ◻ until archived) |
+| Phase        | Artifacts                                            |
+| ------------ | ---------------------------------------------------- |
+| `new-change` | brainstorm, design, proposal                         |
+| `specs+plan` | specs, plan                                          |
+| `implement`  | verify, retrospective (produced at the end of apply) |
+| `archive`    | — (the archive step itself; ◻ until archived)        |
 
 **Mark each phase:**
 
