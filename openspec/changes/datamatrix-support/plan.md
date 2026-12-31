@@ -51,7 +51,7 @@
   - `export function isGs1(text: string): boolean` — `true` when `parseGs1(text)` succeeds.
   - `export function deriveCnFromGs1(text: string): { cn: string; ean13: string } | null`.
 
-- [ ] **Step 1: Write the failing parser tests**
+- [x] **Step 1: Write the failing parser tests**
 
 Create `src/lib/parse-gs1.test.ts`:
 
@@ -143,12 +143,12 @@ describe("deriveCnFromGs1", () => {
 });
 ```
 
-- [ ] **Step 2: Run the parser tests to confirm RED**
+- [x] **Step 2: Run the parser tests to confirm RED**
 
 Run: `npx vitest run src/lib/parse-gs1.test.ts`
 Expected: FAIL — cannot resolve module `./parse-gs1`.
 
-- [ ] **Step 3: Implement `src/lib/parse-gs1.ts`**
+- [x] **Step 3: Implement `src/lib/parse-gs1.ts`**
 
 Export the three functions from the Interfaces block. Implementation rules the tests leave open:
 
@@ -157,17 +157,17 @@ Export the three functions from the Interfaces block. Implementation rules the t
 - `isGs1(text: string)`: return `parseGs1(text) !== null`.
 - `deriveCnFromGs1(text: string)`: parse first; if `null` return `null`. If `"712"` exists: require `/^\d{7}$/`, build `ean13 = "847000" + nhrn`, require `validateBarcodeEAN13(ean13)`, return `{ cn: nhrn.slice(0, 6), ean13 }` (do not fall through to `"01"` when `"712"` is present but invalid). Otherwise require `"01"` to match `/^\d{14}$/` and start with `"0847000"`; build `ean13 = ai01.slice(1)`; require `validateBarcodeEAN13(ean13)`; take `cn = extractCnFromEan13(ean13)`; return `{ cn, ean13 }` if `cn` is non-null, else `null`.
 
-- [ ] **Step 4: Run parser tests to confirm GREEN**
+- [x] **Step 4: Run parser tests to confirm GREEN**
 
 Run: `npx vitest run src/lib/parse-gs1.test.ts`
 Expected: PASS, all cases green.
 
-- [ ] **Step 5: Lint and typecheck**
+- [x] **Step 5: Lint and typecheck**
 
 Run: `npm run lint` and `npx tsc --noEmit`
 Expected: exit 0.
 
-- [ ] **Commit:** `feat(scanner): add GS1 DataMatrix parser`
+- [x] **Commit:** `feat(scanner): add GS1 DataMatrix parser`
 
 ---
 
