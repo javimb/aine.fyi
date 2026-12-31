@@ -45,7 +45,7 @@
 - Consumes: existing `SearchBar` state/pipeline (`searchWithQuery`, `handleBarcodeDetected`, `detectQueryType`, `useBarcodeScanner`), `window.history.pushState`, `window.location`, `PopStateEvent`.
 - Produces: `SearchBar({ initialQuery?: string })` — initializes `query` from trimmed `initialQuery`, auto-runs search once on mount when non-empty, pushes `?q=<trimmed query>` on submit/barcode detection, and reacts to `popstate` by restoring query and rerunning/clearing state.
 
-- [ ] **Step 1: Write failing URL behavior tests in `src/components/search-bar.test.tsx`**
+- [x] **Step 1: Write failing URL behavior tests in `src/components/search-bar.test.tsx`**
 
 Add a `beforeEach`/`afterEach` or per-test setup that resets `window.history` to `/` and restores mocks. Add tests inside `describe("SearchBar", ...)`:
 
@@ -160,7 +160,7 @@ Run: `mise exec node@22 -- npx vitest run src/components/search-bar.test.tsx`
 
 Expected: FAIL — `initialQuery` is ignored, `pushState` is not called, and `popstate` does not update input/results.
 
-- [ ] **Step 2: Implement URL sync and history handling in `src/components/search-bar.tsx`**
+- [x] **Step 2: Implement URL sync and history handling in `src/components/search-bar.tsx`**
 
 Add a helper (module-level or inside component) `buildUrlWithQuery(raw: string): string` that copies `new URL(window.location.href)`, sets `url.searchParams.set("q", raw)` when trimmed non-empty else deletes `"q"`, and returns `${url.pathname}${url.search}${url.hash}`. Accept `initialQuery` prop with default `""`:
 
@@ -204,7 +204,7 @@ Run: `mise exec node@22 -- npx vitest run src/components/search-bar.test.tsx`
 
 Expected: PASS — all existing and new tests green.
 
-- [ ] **Step 3: Run full unit suite, typecheck, and lint**
+- [x] **Step 3: Run full unit suite, typecheck, and lint**
 
 Run:
 
@@ -216,7 +216,7 @@ mise exec node@22 -- npm run lint
 
 Expected: all tests pass; typecheck and lint exit 0 (pre-existing warnings allowed).
 
-- [ ] **Commit:** `feat(search): persist search query in URL`
+- [x] **Commit:** `feat(search): persist search query in URL`
 
 ---
 
