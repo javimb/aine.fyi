@@ -1,16 +1,16 @@
 # Retrospective: datamatrix-support
 
-> Written: 2026-12-31 (after verify passed)
-> Commit range: `157674d..0ff8d07` (implementation head; verify/retrospective/learnings committed separately)
+> Written: 2026-12-31 (updated after manual device smoke test PASS)
+> Commit range: `157674d..7dd6381` (plus follow-up artifact/device-test update commit)
 > Worktree: `/Users/javimb/.t3/worktrees/aine.fyi/t3-4d6e365c-374baa63fc50dc03` (branch `t3/datamatrix-support`)
 
 ---
 
 ## 0. Evidence
 
-- **Commit range**: `157674d..0ff8d07` (5 commits at implementation head: planning artifacts, Task 1, Task 1 checkoff, Task 2, Task 2 checkoff)
-- **Diff size**: +1089 / -18 lines across 10 files (2 implementation files + 2 test files + 6 change artifacts)
-- **Tasks done**: 12/15 checked (`grep -cE '^\s*- \[x\]' plan.md` → 12), 1 deferred (`[~]` manual device smoke test), 2 completion-flow steps (push + PR) pending at verify time
+- **Commit range**: `157674d..7dd6381` (implementation head; verify/retrospective/learnings and Task 3 checkoff committed separately on the same branch/PR #56)
+- **Diff size**: +1089 / -18 lines across 10 files (2 implementation files + 2 test files + 6 change artifacts), plus verify/retrospective/learnings/device-test docs commits
+- **Tasks done**: 15/15 checked (`grep -cE '^\s*- \[x\]' plan.md` → 15), including the manual iOS + Android device smoke test (PASS) and push + PR steps
 - **Active hours**: ~1 hour (apply phase)
 - **Subagent dispatches**: 5 (Task 1 implementer, Task 1 reviewer, Task 2 implementer, Task 2 reviewer, final whole-branch reviewer)
 - **New external dependencies**: none (`html5-qrcode@^2.3.9` already in use)
@@ -27,6 +27,8 @@ e2b8ef9 docs(scanner): add datamatrix-support planning artifacts
 9b7ed5b chore(plan): check off Task 1
 ca74f2a feat(scanner): scan GS1 DataMatrix barcodes
 0ff8d07 chore(plan): check off Task 2
+819ab26 docs(scanner): verify and retrospective
+7dd6381 chore(plan): check off Task 3
 ```
 
 ---
@@ -38,21 +40,21 @@ ca74f2a feat(scanner): scan GS1 DataMatrix barcodes
 - [evidence: Task 1/Task 2 reports] Both tasks followed TDD with real RED evidence before implementation and GREEN after; full verification (`test:coverage`, `tsc --noEmit`, `lint`, `build`) passed under the pinned Node 22 toolchain via mise.
 - [evidence: final whole-branch review] Independent review verified `html5-qrcode@2.3.9` accepts `useBarCodeDetectorIfSupported` on the `Html5Qrcode` constructor and that `DATA_MATRIX` exists (enum value 6), confirming the constructor shape chosen from typings works as intended.
 - [evidence: `verify.md`] Delta spec validated strict-clean (0 issues) and all 8 ADDED/MODIFIED requirements mapped to implementation and test evidence.
+- [evidence: `verify.md` §7, plan.md Task 2 Step 6] Manual iOS + Android device smoke test on the PR #56 preview passed: real Spanish medicine GS1 DataMatrix and EAN-13 both scanned through overlay → canonical EAN-13 → CIMA result, and a generated non-GS1 DataMatrix (`HOLA MUNDO`) was ignored silently before recovering on a valid scan.
 
 ## 2. Misses
 
-- 🟡 [painful | evidence: `plan.md` Task 2 Step 6 `[~]`, `verify.md` §7] Manual iOS + Android device smoke test with a real medicine box was deferred (no physical device in this environment). Automated tests cover parser/normalizer/confirmation/emission/search wiring, but real phone camera DataMatrix decoding (ZXing optics with `useBarCodeDetectorIfSupported: false`) remains unverified; release follow-up `needs-device-test` on issue #37.
 - 📌 [nit | evidence: final review Minors 1–2, SDD ledger parked items, `src/lib/parse-gs1.test.ts:56-71`] AI 712 precedence tests did not use distinct CN/EAN outcomes (both 01 and 712 fixtures produced `672723`/`8470006727232`), and the invalid-712 test did not include a valid AI 01, so accidental fallthrough/preference inversion would not have failed tests. Implementation code is correct; parked as follow-up test-hardening.
 - 📌 [nit | evidence: final review Minor 4, `src/hooks/use-barcode-scanner.test.ts:418-432`] Replacing the old constructor test with the new formats/ZXing assertion dropped the only `fps: 10` scan-config assertion (plan-mandated test snippet). No behavior regression; parked as follow-up.
 - 📌 [nit | evidence: final review Minor 3, `src/lib/parse-gs1.ts:76`] AI 712 branch uses `nhrn.slice(0, 6)` instead of `extractCnFromEan13(ean13)`, duplicating positional CN slicing logic across the two derivation paths. Functionally identical today; parked as follow-up.
 
 ## 3. Plan deviations
 
-| Plan task | What changed                                                                                                                                 | Why                                                                                                                                                                                                 |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2.1       | Replaced the existing `"starts html5-qrcode with EAN_13 format"` test (instead of keeping it) while keeping remaining EAN-13 tests unchanged | Preflight ruling: constructor now takes a second options object asserting both formats + `useBarCodeDetectorIfSupported`; replacement explicitly mandated in the plan item                          |
-| 2.6       | Marked checkbox deferred (`[~]`) instead of `[x]`                                                                                            | No physical iOS/Android device available; plan explicitly permits `[~]` deferral when no device exists; recorded in `verify.md` §7                                                                  |
-| 3.1–3.2   | Push + PR creation deferred until after verify, retrospective, and queue learnings                                                           | Takt apply step order requires the PR diff to contain the complete cycle (verify.md, retrospective.md, learnings update); `superpowers:finishing-a-development-branch` performs push + PR in step 6 |
+| Plan task | What changed                                                                                                                                 | Why                                                                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.1       | Replaced the existing `"starts html5-qrcode with EAN_13 format"` test (instead of keeping it) while keeping remaining EAN-13 tests unchanged | Preflight ruling: constructor now takes a second options object asserting both formats + `useBarCodeDetectorIfSupported`; replacement explicitly mandated in the plan item                                          |
+| 2.6       | Initially marked deferred (`[~]`), then completed on real iOS + Android devices and flipped to `[x]`                                         | No physical device was available at implementation time; manual smoke test against the PR #56 preview later passed (Spanish medicine DataMatrix + EAN-13; non-GS1 `HOLA MUNDO` ignored), recorded in `verify.md` §7 |
+| 3.1–3.2   | Push + PR creation deferred until after verify, retrospective, and queue learnings                                                           | Takt apply step order requires the PR diff to contain the complete cycle (verify.md, retrospective.md, learnings update); `superpowers:finishing-a-development-branch` performs push + PR in step 6                 |
 
 ## 4. Skill / workflow compliance
 

@@ -10,11 +10,11 @@
 
 ### Summary
 
-| Dimension    | Status                                                                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Completeness | 12/15 checked (1 `[~]` deferred device smoke, 2 completion-flow push/PR steps pending), 8 delta requirements (4 ADDED, 4 MODIFIED) |
-| Correctness  | 8/8 ADDED/MODIFIED requirements covered; 0 removals, 0 renames                                                                     |
-| Coherence    | Followed; no blocking issues                                                                                                       |
+| Dimension    | Status                                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Completeness | 15/15 checked (all plan tasks, including manual device smoke test and push/PR), 8 delta requirements (4 ADDED, 4 MODIFIED) |
+| Correctness  | 8/8 ADDED/MODIFIED requirements covered; 0 removals, 0 renames                                                             |
+| Coherence    | Followed; no blocking issues                                                                                               |
 
 ---
 
@@ -39,20 +39,16 @@ All remaining `validate --all` WARNINGs are pre-existing >500-char requirement n
 
 ## 2. Task Completion (`plan.md`)
 
-- [x] All `- [ ]` have become `- [x]` — **except 1 deferred manual test (`[~]`) and 2 completion-flow steps** (see below)
+- [x] All `- [ ]` have become `- [x]` — 15/15 checked
 
 **Incomplete tasks** (if any):
 
-| Task                                              | Reason not done                                                                                                                              | Blocking archive?                        |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Task 2 · Step 6: Manual device smoke test         | Marked deferred (`[~]`): no physical iOS/Android device available in this environment; §7 records automated coverage and residual device gap | No — follow-up recorded in retrospective |
-| Task 3 · Step 1: Push branch to remote            | Completion-flow step performed by `finishing-a-development-branch` after verify + retrospective + learnings                                  | No (done before archive)                 |
-| Task 3 · Step 2: Create pull request via `gh` CLI | Completion-flow step performed after push                                                                                                    | No (done before archive)                 |
+| Task | Reason not done | Blocking archive? |
+| ---- | --------------- | ----------------- |
+| —    | —               | —                 |
 
-> Implementation tasks (Task 1 all 6 boxes, Task 2 Steps 1–5 + commit marker) are `[x]`.
-> The two unchecked boxes are the push + open-PR steps, the next action in the apply
-> sequence (verification → retrospective → queue learnings → finishing-a-development-branch),
-> not implementation gaps. They are checked off before archive.
+> Implementation tasks (Task 1 all 6 boxes, Task 2 all 6 boxes + commit marker), manual
+> device smoke test (Step 6), and Task 3 push + PR steps are all `[x]`.
 
 ---
 
@@ -78,7 +74,7 @@ All remaining `validate --all` WARNINGs are pre-existing >500-char requirement n
 **Drift warnings** (non-blocking):
 
 - None blocking. Design D4 describes AI `712` CN slicing as `extractCnFromEan13` of the reconstructed EAN-13; implementation uses `nhrn.slice(0, 6)` which is functionally identical (reconstructed EAN-13 is `847000` + NHRN, whose CN positions 7–12 are NHRN's first 6 digits). Parked as a Minor in the SDD ledger.
-- Design risk "Camera reliability for DataMatrix on target devices" remains a manual device verification follow-up (§7).
+- Design risk "Camera reliability for DataMatrix on target devices" was resolved by the manual iOS + Android device smoke test (§7).
 
 ---
 
@@ -127,10 +123,10 @@ All remaining `validate --all` WARNINGs are pre-existing >500-char requirement n
 
 ## 6. Implementation Signal
 
-- [x] No unstaged files in the worktree — `git status --short` empty after Task 2 checkoff (`0ff8d07`); reports live under ignored `.superpowers/`.
-- [ ] All relevant commits have been pushed — pending: push happens via `finishing-a-development-branch` after verify + retrospective + learnings are committed.
+- [x] No unstaged files in the worktree — `git status --short` empty; reports live under ignored `.superpowers/`.
+- [x] All relevant commits have been pushed — branch `t3/datamatrix-support` pushed and PR #56 opened; final device-test/artifact commit pushed to the same PR.
 
-**Commit range**: `157674d..0ff8d07` (branch start `origin/main` = `157674d`; 5 commits: planning artifacts `e2b8ef9`, Task 1 `1d84953`, Task 1 checkoff `9b7ed5b`, Task 2 `ca74f2a`, Task 2 checkoff `0ff8d07`).
+**Commit range**: `157674d..7dd6381` (branch start `origin/main` = `157674d`; planning artifacts `e2b8ef9`, Task 1 `1d84953`, Task 1 checkoff `9b7ed5b`, Task 2 `ca74f2a`, Task 2 checkoff `0ff8d07`, verify + retrospective + learnings `819ab26`, Task 3 checkoff `7dd6381`, plus the follow-up artifact/device-test update commit).
 
 **Quality gates** (Task 2 report, Node 22 via `mise exec node@22 --`):
 
@@ -145,20 +141,26 @@ All remaining `validate --all` WARNINGs are pre-existing >500-char requirement n
 
 ---
 
-## 7. Deferred Manual Dogfood vs Automated Test Equivalence
+## 7. Manual Device Smoke Test (plan Task 2 Step 6)
 
-| Deferred dogfood (plan §)                                                                                                                                                                        | Equivalent automated test                                                                                                                                                                                                                                                                                                                                                                                                                                     | Coverage assessment                                                                                                                                                                                                                                                                                                                        | Genuine gap?                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Task 2 Step 6: real iOS + Android device scan of a medicine-box GS1 DataMatrix and EAN-13 pack (overlay live feed, green flash, auto-close, canonical EAN-13 populates input, CIMA result loads) | `src/lib/parse-gs1.test.ts` (11 tests: AI parsing/order/GS/truncation, 712/01 derivation, prefix/indicator rejection); `src/hooks/use-barcode-scanner.test.ts` (constructor formats/ZXing, DataMatrix confirmation + canonical EAN-13 emission + stop, GS-variation coalescing, silent rejection, recovery); existing `scanner-overlay.test.tsx` + `search-bar.test.tsx` cover overlay flash/auto-close/aria-live and canonical EAN-13 → search/CIMA pipeline | Parser, normalization, CN confirmation, canonical emission, auto-close wiring, and search pipeline are exercised automatically; **not** exercised: real phone camera optics/ZXing DataMatrix decoding reliability on iOS and Android hardware (the `useBarCodeDetectorIfSupported: false` behavior is only asserted as constructor config) | ⚠️ partial — device camera/decoding optics only; release follow-up `needs-device-test` on issue #37 |
+Completed on real devices against the Vercel preview for PR #56 (iOS Safari and Android Chrome) on 2026-12-31, user-confirmed full PASS:
+
+| Check                                                                                                                                                     | Real device result            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| GS1 DataMatrix on a Spanish medicine box (overlay live feed, green flash, auto-close, canonical 13-digit EAN-13 in input, CIMA result loads)              | ✅ PASS (iOS + Android)       |
+| Linear EAN-13 medicine pack (same overlay → canonical EAN-13 → CIMA result flow)                                                                          | ✅ PASS (iOS + Android)       |
+| Non-GS1 DataMatrix (`HOLA MUNDO`, generated with `bwip-js`) ignored silently with no input change or CIMA request, then scanning recovers on a valid code | ✅ PASS (ignored as expected) |
+
+Automated coverage remains as recorded in §5 (`parse-gs1.test.ts`, `use-barcode-scanner.test.ts`, `scanner-overlay.test.tsx`, `search-bar.test.tsx`). Genuine gap: none — the prior residual device-camera/decoding gap is closed.
 
 ---
 
 ## Overall Decision
 
-- [ ] ✅ PASS — may proceed to finishing-a-development-branch and archive
-- [x] ⚠️ PASS WITH WARNINGS — may proceed but note: Task 2 Step 6 manual device smoke test deferred (real iOS/Android camera decoding unverified; automated logic/search coverage is equivalent and the residual device gap is recorded as a release follow-up in the retrospective); parked Minor test-hardening items (AI 712 precedence fixtures, `fps: 10` assertion, AI 712 CN helper reuse) and pre-existing validate `--all` WARNINGS on untouched specs.
+- [x] ✅ PASS — may proceed to finishing-a-development-branch and archive
+- [ ] ⚠️ PASS WITH WARNINGS — may proceed but note: Task 2 Step 6 manual device smoke test deferred (real iOS/Android camera decoding unverified; automated logic/search coverage is equivalent and the residual device gap is recorded as a release follow-up in the retrospective); parked Minor test-hardening items (AI 712 precedence fixtures, `fps: 10` assertion, AI 712 CN helper reuse) and pre-existing validate `--all` WARNINGS on untouched specs.
 - [ ] ❌ FAIL — return to the failed artifact for fixes, then re-run verify
 
 **Next step**:
 
-Write `retrospective.md`, queue §6 learnings into `openspec/learnings.md`, then run `superpowers:finishing-a-development-branch` to push branch and create PR (including Task 3 checkoff before archive). Ask user about `openspec archive -y` after PR creation.
+PR #56 is open with the full cycle (verify, retrospective, learnings) and manual device smoke test PASS recorded. Await user confirmation, then run `openspec archive -y`, commit the archive/spec-sync update, and push to PR #56.

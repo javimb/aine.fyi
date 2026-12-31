@@ -370,10 +370,11 @@ Expected: PASS, all cases green (existing EAN-13, overlay, and search-flow behav
 Run: `npm run test:coverage` and `npx tsc --noEmit` and `npm run lint` and `npm run build`
 Expected: all exit 0; coverage does not decrease below thresholds (lines 80, branches 80).
 
-- [~] **Step 6: Manual device smoke test**
+- [x] **Step 6: Manual device smoke test**
 
 On iOS and Android devices, scan a real medicine box GS1 DataMatrix and an EAN-13 pack.
 Expected: overlay shows live feed, valid scan flashes green and auto-closes, the canonical 13-digit EAN-13 populates the search input, and the CIMA result loads. `No new test: manual device check; automated parser and hook coverage is in Tasks 1-2.` If no physical device is available in this environment, mark this checkbox deferred (`[~]`) and record it in `verify.md` §7.
+Completed on real iOS + Android devices (2026-12-31): Spanish medicine GS1 DataMatrix and EAN-13 scan correctly through overlay → canonical EAN-13 → CIMA result; non-GS1 DataMatrix (`HOLA MUNDO`) is silently ignored and scanning recovers. PASS (see `verify.md` §7).
 
 - [x] **Commit:** `feat(scanner): scan GS1 DataMatrix barcodes`
 
