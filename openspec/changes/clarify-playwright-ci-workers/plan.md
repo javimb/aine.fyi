@@ -45,7 +45,7 @@
 - Consumes: existing `exhaustive` project config (`fullyParallel: true`, no per-project `workers`) and top-level `workers: process.env.CI ? 1 : undefined`.
 - Produces: `exhaustive` project with `workers: process.env.CI ? 1 : undefined` plus explanatory comment; all other project config unchanged.
 
-- [ ] **Step 1: Update explicit CI workers for exhaustive project**
+- [x] **Step 1: Update explicit CI workers for exhaustive project**
 
 `No new test: config-only explicitness with no behavioral unit-test seam; verified by config read and Playwright dev/prod runs below.`
 
@@ -74,7 +74,7 @@ with:
     },
 ```
 
-- [ ] **Step 2: Verify config and Playwright runs**
+- [x] **Step 2: Verify config and Playwright runs**
 
 Run:
 
@@ -87,7 +87,7 @@ PW_PROD_SERVER=1 mise exec node@22 -- npx playwright test --project=exhaustive
 
 Expected: all tests pass; dev exhaustive uses default local parallelism; prod smoke then exhaustive run serially against the shared production server (not parallel). If the dev run leaves port 3000 in use, wait for the server to stop before the next run.
 
-- [ ] **Step 3: Run unit/typecheck/lint/format checks**
+- [x] **Step 3: Run unit/typecheck/lint/format checks**
 
 ```bash
 mise exec node@22 -- npm run test:coverage
@@ -98,7 +98,7 @@ mise exec node@22 -- npx prettier --check playwright.config.ts
 
 Expected: full unit suite passes, coverage thresholds met (no decrease), tsc/lint exit 0 (1 pre-existing `layout.tsx` unused-import warning allowed), Prettier clean.
 
-- [ ] **Commit:** `ci(e2e): make exhaustive CI concurrency explicit`
+- [x] **Commit:** `ci(e2e): make exhaustive CI concurrency explicit`
 
 ---
 
