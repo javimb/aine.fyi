@@ -94,7 +94,7 @@ Expected: Prettier exits 0; diff touches only the 10 listed files; OpenSpec vali
 - Consumes: formatted tree from Task 1 (Prettier check exits 0).
 - Produces: `"format:check": "prettier --check ."` script, `Format check` step in CI `check` job, and `.prettierignore` entries `data/aine-classification.ts`, `coverage`, `playwright-report`, `test-results`.
 
-- [ ] **Step 1: Add script, CI step, and ignore entries**
+- [x] **Step 1: Add script, CI step, and ignore entries**
 
 `No new test: script/CI/ignore configuration with no behavioral unit-test seam; verified by clean/dirty format:check probes and workflow inspection below.`
 
@@ -108,7 +108,7 @@ Apply these edits:
   ```
 - `.prettierignore`: append `data/aine-classification.ts`, `coverage`, `playwright-report`, `test-results` (one per line, trailing newline), keeping existing entries.
 
-- [ ] **Step 2: Verify format:check clean pass, drift failure, and ignored artifacts**
+- [x] **Step 2: Verify format:check clean pass, drift failure, and ignored artifacts**
 
 Run:
 
@@ -136,7 +136,7 @@ mise exec node@22 -- npm run format:check
 
 Expected: unformatted `src/format-check-probe.ts` makes `format:check` exit non-zero and report the file; probes under `coverage/`, `playwright-report/`, `test-results/` are ignored and `format:check` exits 0; after cleanup, clean tree passes.
 
-- [ ] **Step 3: Verify workflow scope and project gates**
+- [x] **Step 3: Verify workflow scope and project gates**
 
 Run:
 
@@ -149,7 +149,7 @@ mise exec node@22 -- npm run lint
 
 Expected: workflow diff adds only the `Format check` step in `check`; `e2e`/`openspec` jobs unchanged; 317 unit tests pass with coverage thresholds; tsc exit 0; lint exit 0 (1 pre-existing `layout.tsx` unused-import warning allowed).
 
-- [ ] **Commit:** `ci(format): enforce Prettier formatting check in CI`
+- [x] **Commit:** `ci(format): enforce Prettier formatting check in CI`
 
 ---
 
