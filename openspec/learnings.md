@@ -18,6 +18,19 @@
 > **Why**: Clicking Retry cleared `error` synchronously and unmounted the focused alert button, dropping focus to `<body>` while the scanner dialog was still open; the Tab trap only recovered on the next keypress. Task 2's deferred "retry test doesn't assert focus after retry" hid this until the final whole-branch review caught it as Important (`a97f7ac`).
 > **How to apply**: Whenever a dialog with a focus-trap spec has a button whose click conditionally unmounts the focused UI (alert → scanning, loading → success/error), run an effect keyed on the state changes that re-focuses the first focusable inside the dialog when `document.activeElement` is outside it, and assert focus stays inside the dialog after every such transition in both unit and E2E tests.
 
+<a id="normalized-query-ui-state-assertions"></a>
+
+### normalized-query-ui-state-assertions — When a submitted value is normalized (trimmed/canonicalized) for a request or URL, assert the normalized value in the visible form control too
+
+- **Status**: pending
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [persist-search-query-in-url](changes/archive/2026-12-31-persist-search-query-in-url/retrospective.md) (commit `af506be`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: Task 1 trimmed the query for `pushState` and the API call but never wrote it back into the input; tests only checked the URL/request and missed the spec requirement that the input shows the trimmed query. The final whole-branch review caught it (`af506be`).
+> **How to apply**: When a spec or design says a user-submitted value is normalized before being persisted/sent, add an assertion on the visible control value (e.g., `expect(input.value).toBe("ibuprofeno")`) after submit, not only on the URL, state setters, or request payload.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>
