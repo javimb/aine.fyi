@@ -96,6 +96,19 @@
 > **Why**: Moving `shadcn` to `devDependencies` produced a 346-line `package-lock.json` diff (343 `"dev": true` flags plus one `devOptional` → `dev` on `typescript`) with no version/integrity/package-set changes; the task report even miscounted 344 vs 343 flags, and reviewers had to analyze the diff programmatically and check production reachability to confirm lockfile scope (`task-1-report.md`, review package `28df242..35fe2b6`).
 > **How to apply**: When moving a package between dependency sections, regenerate with the pinned toolchain (`mise exec node@22 -- npm install`) and verify the lockfile diff programmatically: root dependency-map moves, only `"dev"`/`"devOptional"` flag changes on the package's subtree, zero added/removed packages, zero version/resolved/integrity changes, and no package reachable from production `dependencies` newly marked dev-only; then run `npm ci` and `npm run build`.
 
+<a id="condense-long-conflicting-requirement-without-dropping-rules"></a>
+
+### condense-long-conflicting-requirement-without-dropping-rules — When a >500-char existing requirement directly contradicts new behavior, MODIFY it retaining every normative rule and scenario name, trimming only rationale to fit strict validation
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [remove-ignore-build-errors](changes/archive/2026-12-31-remove-ignore-build-errors/retrospective.md) (commit `fa365a6`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: `project-setup` `Vercel deployment configuration` was 732 chars and explicitly required `typescript.ignoreBuildErrors: true`; an ADDED requirement would have left contradictory normative claims, while condensing under MODIFIED risked dropping rules (a prior learning). The delta removed the skip-TypeScript rule, kept all other normative rules and all five scenario names, and fit 494 chars with strict validation clean (`7c86493`, final review).
+> **How to apply**: When a conflicting existing requirement already exceeds 500 chars, use `## MODIFIED Requirements` with the same header; copy every existing scenario name verbatim; retain every distinct SHALL/MUST rule (trim rationale/vendor notes only) to stay under 500 chars; add a scenario for the new behavior; run `openspec validate <change> --strict --json` and confirm `issues: []`.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>

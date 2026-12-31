@@ -150,7 +150,7 @@ The project SHALL have Vitest installed and configured with a `npm run test` com
 
 ### Requirement: Vercel deployment configuration
 
-The project SHALL be configured for deployment on Vercel's free (Hobby) tier with no additional infrastructure. Configuration SHALL be version-controlled in code via `vercel.json` and `next.config.ts`. The deployment region SHALL be `cdg1` (Paris, the closest available Vercel region to Spain), ensuring all serverless functions execute close to the CIMA API data source. The Next.js build SHALL skip TypeScript checks (`typescript.ignoreBuildErrors: true`) since these are enforced by the CI pipeline. Note: Next.js 16 no longer runs ESLint during builds, so `eslint.ignoreDuringBuilds` is unnecessary. The project SHALL also have Web Analytics enabled, either via the Vercel Dashboard or the `vercel analytics enable` CLI command.
+The project SHALL deploy on Vercel's free (Hobby) tier with no additional infrastructure, version-controlled in `vercel.json` and `next.config.ts`, with deployment region `cdg1` (Paris) so serverless functions run close to the CIMA API data source. The Next.js build SHALL type-check and fail on TypeScript errors (`typescript.ignoreBuildErrors` SHALL NOT be enabled); ESLint is not run by Next.js 16 builds. Web Analytics SHALL be enabled via the Vercel Dashboard or `vercel analytics enable`.
 
 #### Scenario: Deploying to Vercel
 
@@ -160,12 +160,12 @@ The project SHALL be configured for deployment on Vercel's free (Hobby) tier wit
 #### Scenario: Vercel build optimization
 
 - **WHEN** Vercel runs `next build`
-- **THEN** the build SHALL skip TypeScript type checking, relying on CI for quality enforcement (ESLint is not run by Next.js 16 builds by default)
+- **THEN** the build SHALL fail on TypeScript type errors (ESLint is not run by Next.js 16 builds by default)
 
 #### Scenario: Configuration is version-controlled
 
 - **WHEN** a developer clones the repository
-- **THEN** the Vercel region configuration and build optimizations SHALL be present in `vercel.json` and `next.config.ts`
+- **THEN** the Vercel region configuration and Next.js build configuration (type checking enabled) SHALL be present in `vercel.json` and `next.config.ts`
 
 #### Scenario: Web Analytics is enabled on the project
 
@@ -176,6 +176,11 @@ The project SHALL be configured for deployment on Vercel's free (Hobby) tier wit
 
 - **WHEN** a user visits the site after deployment
 - **THEN** page views, visitors, referrers, and demographics SHALL be visible in the Vercel project's Web Analytics dashboard
+
+#### Scenario: TypeScript type error fails the build
+
+- **WHEN** a TypeScript type error exists in the project source
+- **THEN** `next build` SHALL fail with a non-zero exit code
 
 ### Requirement: Vercel Analytics component in root layout
 

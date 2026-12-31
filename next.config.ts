@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-const nextConfig: NextConfig = {
-  typescript: { ignoreBuildErrors: true },
-};
+const nextConfig: NextConfig = {};
 
 export default withNextIntl(nextConfig);
