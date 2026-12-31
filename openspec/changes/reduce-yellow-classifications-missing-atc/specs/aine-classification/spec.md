@@ -39,50 +39,11 @@ The generator SHALL derive a principio's CIMA id from the leading digits of `<co
 - **WHEN** a CIMA request rejects, returns a non-OK status, or returns malformed JSON
 - **THEN** the generator SHALL treat the lookup as an empty ATC set and SHALL NOT fail generation
 
----
+### Requirement: YELLOW classification monitoring baseline
 
-## MODIFIED Requirements
+The project SHALL monitor the YELLOW share of generated classifications across AEMPS updates. After the CIMA ATC fallback the expected baseline is approximately 303 of 3,410 principios (about 9%) as of 2026-12-31, superseding the earlier 24% note in `ATC subgroup to family mapping`. A significant YELLOW increase SHALL trigger investigation of XML parsing, ATC mapping, or the CIMA fallback.
 
-### Requirement: ATC subgroup to family mapping
+#### Scenario: Significant YELLOW share increase is investigated
 
-The script SHALL derive family names from `DICCIONARIO_ATC.xml` using 5-character `M01A*` and `N02BA` descriptions with any `CODE - ` prefix stripped (or as-is when unmatched). RED/AMBER principios SHALL get a derived family; GREEN SHALL get `""`; `getAtcFamily` SHALL fall back to `"Otros AINE"`. YELLOW principles SHALL be monitored across updates for regressions.
-
-#### Scenario: Principio with M01AE01 ATC code gets Propiónico family from AEMPS
-
-- **WHEN** a principio activo is classified as RED with ATC code `M01AE01` (Ibuprofeno)
-- **THEN** its family SHALL be `"Derivados del acido propionico"` (derived from the AEMPS description for subgroup M01AE)
-
-#### Scenario: Principio with M01AB01 ATC code gets Acético family from AEMPS
-
-- **WHEN** a principio activo is classified as RED with ATC code `M01AB01` (Diclofenaco)
-- **THEN** its family SHALL be `"Derivados del acido acetico y sustancias relacionadas"` (derived from the AEMPS description for subgroup M01AB)
-
-#### Scenario: Principio with M01AC ATC code gets Oxicams family from AEMPS
-
-- **WHEN** a principio activo is classified as RED with ATC code `M01AC01` (Piroxicam)
-- **THEN** its family SHALL be `"Oxicams"` (derived from the AEMPS description for subgroup M01AC)
-
-#### Scenario: GREEN principio has empty family
-
-- **WHEN** a principio activo is classified as GREEN
-- **THEN** its family SHALL be `""`
-
-#### Scenario: AMBER principio with N02BA code gets family from AEMPS
-
-- **WHEN** a principio activo is classified as AMBER with ATC code starting with `N02BA`
-- **THEN** its family SHALL be derived from the AEMPS description for subgroup N02BA
-
-#### Scenario: Unrecognized M01A subgroup falls back to Otros AINE
-
-- **WHEN** a principio activo is classified as RED with an ATC code starting with `M01A` that does not match any 5-character subgroup prefix in the family map
-- **THEN** its family SHALL be `"Otros AINE"`
-
-#### Scenario: AEMPS description with code prefix has prefix stripped
-
-- **WHEN** the AEMPS ATC dictionary contains `<descatc>M01AB - Derivados del acido acetico y sustancias relacionadas</descatc>`
-- **THEN** the family name SHALL be `"Derivados del acido acetico y sustancias relacionadas"` with the `"M01AB - "` prefix removed
-
-#### Scenario: AEMPS description without code prefix is used as-is
-
-- **WHEN** the AEMPS ATC dictionary contains a description that does not start with an ATC code prefix pattern
-- **THEN** the description SHALL be used as the family name without modification
+- **WHEN** a regenerated classification shows a significant increase in YELLOW principles compared with the current baseline
+- **THEN** the XML parsing, ATC mapping, and CIMA fallback SHALL be investigated for a regression

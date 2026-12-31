@@ -3,7 +3,7 @@
 - GitHub issue [#40 — Reduce YELLOW classifications caused by missing ATC codes](https://github.com/javimb/aine.fyi/issues/40) (body, labels, no blocking comments)
 - Current generator: `scripts/generate-aine-classification.ts` (`parsePrincipios`, `parsePrescripcion`, `main`), `scripts/classify-utils.ts` (`classifyPrincipio`, `mergeAtcCodes`, `getAtcFamily`, `updateReadmeMarker`), `scripts/generate-aine-classification.test.ts`
 - Existing spec: `openspec/specs/aine-classification/spec.md`
-- Generated data: `data/aine-classification.ts` (currently 3,394 entries: RED 32, AMBER 3, GREEN 2,553, YELLOW 806)
+- Generated data: `data/aine-classification.ts` (currently 3,395 entries: RED 32, AMBER 3, GREEN 2,553, YELLOW 807)
 - Batch ledger: `openspec/batches/2026-12-31-issues-44-41-40.md`
 - Fresh AEMPS dataset audit (2026-12-31, temp audit scripts): 3,410 principios, RED 32, AMBER 3, GREEN 2,565, YELLOW 810; every YELLOW principio has zero occurrences in `Prescripcion.xml`
 - CIMA probe over the 810 missing principios (710 unique CIMA ids derived from leading digits of `codigoprincipioactivo`): 470 ids resolve through a single-principle CIMA medication (`npactiv=1`) with `atcs`, covering 507 missing principios; all 507 pass the strict `principiosActivos[].id === cimaId` check and only 1 is AINE-related (`KETOROLACO`, `codigo 2108A`, ATC `M01A/M01AB/M01AB15` → RED). The remaining 240 ids have no single-principle medication (92 combo-only, 0 AINE-related) and are intentionally excluded.

@@ -18,7 +18,7 @@
 
 ### Modified Capabilities
 
-- `aine-classification`: adds a CIMA ATC fallback requirement for principios without XML ATC codes and updates the YELLOW expectation note in the family-mapping requirement.
+- `aine-classification`: adds CIMA ATC fallback requirements for principios without XML ATC codes and a YELLOW monitoring baseline requirement superseding the earlier 24% note.
 
 ## Impact
 
