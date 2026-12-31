@@ -342,13 +342,13 @@ Expected: exit 0 (pre-existing `layout.tsx` warning allowed).
 
 - No file changes beyond prior tasks plus verification/retrospective/learnings/archive artifacts created by the controller.
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `mise exec node@22 -- git push -u origin t3/issue-41`
 
 Expected: branch pushed, pre-push hooks (if any) pass.
 
-- [ ] **Step 2: Create pull request via `gh` CLI**
+- [x] **Step 2: Create pull request via `gh` CLI**
 
 Run: `gh pr create --base t3/issue-44 --head t3/issue-41 --title "feat(branding): replace default favicon with project icon" --body-file <generated PR body>`
 
