@@ -381,12 +381,12 @@ Expected: overlay shows live feed, valid scan flashes green and auto-closes, the
 
 ## Task 3: Push and Create PR
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `git push -u origin t3/datamatrix-support`
 Expected: exit 0.
 
-- [ ] **Step 2: Create pull request via gh CLI**
+- [x] **Step 2: Create pull request via gh CLI**
 
 Run: `gh pr create --base main --head t3/datamatrix-support --title "feat(scanner): support GS1 DataMatrix scanning" --body "Adds GS1 DataMatrix scanning alongside EAN-13, deriving the 6-digit CIMA CN (AI 712 preferred, validated 0847000 AI 01 fallback) and emitting the canonical EAN-13 to the existing search pipeline. Closes #37."`
 Expected: prints the PR URL and exit 0.
