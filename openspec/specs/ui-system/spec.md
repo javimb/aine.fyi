@@ -22,7 +22,7 @@ The project SHALL include Tailwind CSS configured as the primary styling utility
 
 ### Requirement: shadcn/ui setup
 
-The project SHALL have shadcn/ui initialized with its CLI, making composable, accessible component primitives available. All interactive UI elements (inputs, buttons, cards) SHALL use shadcn/ui components rather than raw HTML elements.
+The project SHALL have shadcn/ui initialized with its CLI, making composable, accessible component primitives available. All interactive UI elements (inputs, buttons, cards) SHALL use shadcn/ui components rather than raw HTML elements. The `shadcn` package SHALL be listed under `devDependencies` only (`dependencies` SHALL NOT include it), as a development CLI whose `shadcn/tailwind.css` import is compiled at build time.
 
 #### Scenario: Adding a shadcn/ui component
 
@@ -43,6 +43,12 @@ The project SHALL have shadcn/ui initialized with its CLI, making composable, ac
 
 - **WHEN** the search form renders
 - **THEN** the submit button SHALL use the shadcn/ui `Button` component rather than a raw `<button>` element
+
+#### Scenario: shadcn CLI is a development dependency
+
+- **WHEN** `package.json` is inspected
+- **THEN** `shadcn` SHALL be listed under `devDependencies` and absent from `dependencies`
+- **AND** no JS/TS module under `src` SHALL import `shadcn` at runtime
 
 ### Requirement: Inter typeface as primary font
 

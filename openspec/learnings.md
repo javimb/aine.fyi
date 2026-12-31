@@ -83,6 +83,19 @@
 > **Why**: Prettier does not honor `.superpowers/sdd/.gitignore`, so local `npm run format:check` warned on 3 untracked scratch files during Task 1 and the implementer had to format them in place (`task-1-report.md`); the committed tree and CI were unaffected, and adding `.superpowers` to `.prettierignore` was out of scope for issue #67.
 > **How to apply**: When running `npm run format:check` / `npx prettier --check .` locally inside an SDD workspace, if Prettier only flags `.superpowers/sdd/plan/*.md` scratch files, format those untracked files in place (`npx prettier --write .superpowers/sdd/plan/*.md`) and never commit them or add `.superpowers` to repo `.prettierignore` unless the task explicitly changes formatting ignore policy.
 
+<a id="verify-lockfile-dev-flag-reachability-on-dependency-move"></a>
+
+### verify-lockfile-dev-flag-reachability-on-dependency-move — When moving a package between `dependencies` and `devDependencies`, expect hundreds of lockfile `"dev"` flag recalcs; verify no runtime-reachable package is demoted and no versions/integrities churn
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [move-shadcn-to-dev-dependencies](changes/archive/2026-12-31-move-shadcn-to-dev-dependencies/retrospective.md) (commit `236cf70`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: Moving `shadcn` to `devDependencies` produced a 346-line `package-lock.json` diff (343 `"dev": true` flags plus one `devOptional` → `dev` on `typescript`) with no version/integrity/package-set changes; the task report even miscounted 344 vs 343 flags, and reviewers had to analyze the diff programmatically and check production reachability to confirm lockfile scope (`task-1-report.md`, review package `28df242..35fe2b6`).
+> **How to apply**: When moving a package between dependency sections, regenerate with the pinned toolchain (`mise exec node@22 -- npm install`) and verify the lockfile diff programmatically: root dependency-map moves, only `"dev"`/`"devOptional"` flag changes on the package's subtree, zero added/removed packages, zero version/resolved/integrity changes, and no package reachable from production `dependencies` newly marked dev-only; then run `npm ci` and `npm run build`.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>
