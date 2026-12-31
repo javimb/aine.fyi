@@ -65,8 +65,11 @@ vi.mock("@/components/data-source", () => ({
 }));
 
 vi.mock("@/components/search-bar", () => ({
-  default: () => (
-    <form aria-label="Buscar medicamento">
+  default: ({ initialQuery }: { initialQuery?: string }) => (
+    <form
+      aria-label="Buscar medicamento"
+      data-initial-query={initialQuery ?? ""}
+    >
       <input />
     </form>
   ),
@@ -102,5 +105,32 @@ describe("Home page", () => {
     const { container } = render(await Home());
     const maxWidthElements = container.querySelectorAll(".max-w-2xl");
     expect(maxWidthElements.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("passes the q search param to SearchBar as initialQuery", async () => {
+    const { default: Home } = await import("./page");
+    const { container } = render(
+      await Home({ searchParams: Promise.resolve({ q: "ibuprofeno" }) }),
+    );
+    const form = container.querySelector("form");
+    expect(form).toHaveAttribute("data-initial-query", "ibuprofeno");
+  });
+
+  it("uses the first q value when searchParams provides an array", async () => {
+    const { default: Home } = await import("./page");
+    const { container } = render(
+      await Home({
+        searchParams: Promise.resolve({ q: ["ibuprofeno", "otro"] }),
+      }),
+    );
+    const form = container.querySelector("form");
+    expect(form).toHaveAttribute("data-initial-query", "ibuprofeno");
+  });
+
+  it("passes an empty initialQuery when q is missing", async () => {
+    const { default: Home } = await import("./page");
+    const { container } = render(await Home());
+    const form = container.querySelector("form");
+    expect(form).toHaveAttribute("data-initial-query", "");
   });
 });
