@@ -45,7 +45,7 @@
 - Consumes: current `next.config.ts` with `typescript: { ignoreBuildErrors: true }`; `withNextIntl` plugin wrapper.
 - Produces: `next.config.ts` with `const nextConfig: NextConfig = {};`; clean build passes and type-error build fails.
 
-- [ ] **Step 1: Remove the TypeScript ignore flag**
+- [x] **Step 1: Remove the TypeScript ignore flag**
 
 `No new test: config-only build flag with no behavioral test seam; verified by clean/type-error build probes, grep, and quality gates below.`
 
@@ -64,7 +64,7 @@ export default withNextIntl(nextConfig);
 
 Do not touch any other file.
 
-- [ ] **Step 2: Verify clean build passes and a type error fails the build**
+- [x] **Step 2: Verify clean build passes and a type error fails the build**
 
 Run:
 
@@ -87,7 +87,7 @@ mise exec node@22 -- npm run build
 
 Expected: probe build exits non-zero and reports a TypeScript error (e.g. `Type 'string' is not assignable to type 'number'`) and "Failed to compile"; after deleting `src/__type-probe.ts`, the clean `npm run build` exits 0. Confirm no probe file remains (`git status --short`).
 
-- [ ] **Step 3: Verify scope and project gates**
+- [x] **Step 3: Verify scope and project gates**
 
 Run:
 
@@ -104,7 +104,7 @@ openspec validate remove-ignore-build-errors --strict --json
 
 Expected: grep exits 0 (no `ignoreBuildErrors`); diff shows only `next.config.ts` changed (workflow/vercel unchanged); lint 0 errors (1 pre-existing `layout.tsx` unused-import warning allowed); tsc exit 0; 30 files / 317 tests pass with coverage 93.07% stmts / 88.05% branches / 81.08% funcs / 93.07% lines (thresholds 80/80); `format:check` exit 0 (local scratch caveat: if Prettier only flags gitignored `.superpowers/sdd/plan/*.md`, format scratch in place uncommitted); OpenSpec `--all` 12/12 specs valid + change valid, strict change validation `issues: []`; `git status --short` shows only `next.config.ts` modified (plus ignored scratch).
 
-- [ ] **Commit:** `chore(build): remove ignoreBuildErrors from next.config.ts`
+- [x] **Commit:** `chore(build): remove ignoreBuildErrors from next.config.ts`
 
 ---
 
