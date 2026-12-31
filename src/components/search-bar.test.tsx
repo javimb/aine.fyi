@@ -591,6 +591,49 @@ describe("SearchBar", () => {
       });
     });
 
+    it("updates the URL with the detected barcode and runs the search", async () => {
+      let capturedOnDetected: ((code: string) => void) | undefined;
+      vi.doMock("@/hooks/use-barcode-scanner", () => ({
+        SCANNER_CONTAINER_ID: "barcode-scanner-container",
+        useBarcodeScanner: (
+          _ref?: unknown,
+          options?: { onDetected?: (code: string) => void },
+        ) => {
+          capturedOnDetected = options?.onDetected;
+          return {
+            isSupported: true,
+            isScanning: false,
+            lastDetected: null,
+            error: null,
+            startScanning: vi.fn(),
+            stopScanning: vi.fn(),
+          };
+        },
+      }));
+
+      global.fetch = vi.fn().mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ resultados: [] }),
+      });
+      const pushState = vi.spyOn(window.history, "pushState");
+      try {
+        const { default: SearchBar } = await import("./search-bar");
+        renderWithProvider(<SearchBar />);
+
+        act(() => {
+          capturedOnDetected!("8470006543215");
+        });
+
+        expect(pushState).toHaveBeenCalledWith(null, "", "/?q=8470006543215");
+        expect(window.location.search).toBe("?q=8470006543215");
+        await waitFor(() => {
+          expect(global.fetch).toHaveBeenCalledWith("/api/cima?cn=654321");
+        });
+      } finally {
+        pushState.mockRestore();
+      }
+    });
+
     it("resets scanner state when overlay closes", async () => {
       vi.doMock("@/hooks/use-barcode-scanner", () => ({
         SCANNER_CONTAINER_ID: "barcode-scanner-container",
@@ -671,16 +714,22 @@ describe("SearchBar", () => {
         json: () => Promise.resolve({ resultados: [] }),
       });
       const pushState = vi.spyOn(window.history, "pushState");
-      const { container } = renderWithProvider(<SearchBar />);
-      const input = container.querySelector('input[type="text"]')!;
-      const form = container.querySelector("form")!;
+      try {
+        const { container } = renderWithProvider(<SearchBar />);
+        const input = container.querySelector(
+          'input[type="text"]',
+        ) as HTMLInputElement;
+        const form = container.querySelector("form")!;
 
-      await fill(input, "  ibuprofeno  ");
-      await submit(form);
+        await fill(input, "  ibuprofeno  ");
+        await submit(form);
 
-      expect(pushState).toHaveBeenCalled();
-      expect(window.location.search).toBe("?q=ibuprofeno");
-      pushState.mockRestore();
+        expect(pushState).toHaveBeenCalledWith(null, "", "/?q=ibuprofeno");
+        expect(window.location.search).toBe("?q=ibuprofeno");
+        expect(input.value).toBe("ibuprofeno");
+      } finally {
+        pushState.mockRestore();
+      }
     });
 
     it("restores query and reruns search on popstate to a URL with q", async () => {
@@ -715,6 +764,52 @@ describe("SearchBar", () => {
         );
       });
       expect(await findAllByText("Ibuprofeno")).not.toHaveLength(0);
+    });
+
+    it("ignores a stale response that resolves after navigating away", async () => {
+      const { default: SearchBar } = await import("./search-bar");
+      let resolveFirst: (value: unknown) => void = () => {};
+      const firstResponse = new Promise((resolve) => {
+        resolveFirst = resolve;
+      });
+      global.fetch = vi.fn().mockReturnValueOnce(firstResponse);
+
+      const { container, queryByText, getByRole } = renderWithProvider(
+        <SearchBar initialQuery="ibuprofeno" />,
+      );
+      const form = container.querySelector("form")!;
+      expect(form).toHaveAttribute("aria-busy", "true");
+
+      window.history.pushState({}, "", "/");
+      await act(async () => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+      expect(form).toHaveAttribute("aria-busy", "false");
+
+      await act(async () => {
+        resolveFirst({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              resultados: [
+                {
+                  nombre: "Medicamento obsoleto",
+                  pactivos: "PA",
+                  aineAnalysis: { status: "GREEN" },
+                },
+              ],
+            }),
+        });
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(queryByText("Medicamento obsoleto")).not.toBeInTheDocument();
+      expect(getByRole("button", { name: /buscar/i })).not.toBeDisabled();
+      expect(
+        (container.querySelector('input[type="text"]') as HTMLInputElement)
+          .value,
+      ).toBe("");
     });
 
     it("clears input and results on popstate to a URL without q", async () => {

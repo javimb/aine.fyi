@@ -39,8 +39,7 @@ function buildUrlWithQuery(raw: string): string {
 }
 
 function pushQueryToUrl(raw: string) {
-  const trimmed = raw.trim();
-  window.history.pushState(null, "", buildUrlWithQuery(trimmed));
+  window.history.pushState(null, "", buildUrlWithQuery(raw));
 }
 
 export default function SearchBar({
@@ -103,6 +102,7 @@ export default function SearchBar({
 
         const res = await fetch(apiUrl);
         const data = await res.json();
+        if (requestId !== requestIdRef.current) return;
 
         const isCnLookup = queryType === "cn" || queryType === "ean13";
         const needsFallback =
@@ -190,6 +190,7 @@ export default function SearchBar({
     e.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
+    setQuery(trimmed);
     pushQueryToUrl(trimmed);
     searchWithQuery(trimmed);
   }
