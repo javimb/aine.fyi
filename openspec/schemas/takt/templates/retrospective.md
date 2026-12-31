@@ -38,8 +38,8 @@ Commit chain (chronological):
 ## 2. Misses
 
 - 🔴 [blocking | evidence: ...] <description>
-- 🟡 [painful  | evidence: ...] <description>
-- 📌 [nit      | evidence: ...] <description>
+- 🟡 [painful | evidence: ...] <description>
+- 📌 [nit | evidence: ...] <description>
 
 ## 3. Plan deviations
 

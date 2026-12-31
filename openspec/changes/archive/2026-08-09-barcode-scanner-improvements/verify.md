@@ -2,15 +2,16 @@
 
 ## Summary
 
-| Dimension    | Status |
-|--------------|--------|
-| Completeness | 18/18 tasks, 3/3 requirements |
+| Dimension    | Status                                    |
+| ------------ | ----------------------------------------- |
+| Completeness | 18/18 tasks, 3/3 requirements             |
 | Correctness  | 3/3 requirements, 7/7 scenarios + 3 added |
-| Coherence    | All design decisions followed |
+| Coherence    | All design decisions followed             |
 
 ## Completeness
 
 All 18 tasks complete and committed:
+
 - Task 1: EAN-13 checksum validation (3 subtasks) ✓
 - Task 2: Multi-read confirmation in hook (5 subtasks) ✓
 - Task 3: Update existing tests (5 subtasks) ✓
@@ -21,37 +22,37 @@ All 18 tasks complete and committed:
 
 ### Requirements Coverage
 
-| Requirement | Implemented | Location |
-|---|---|---|
-| EAN-13 checksum validation | ✅ | `src/lib/validate-barcode.ts` |
-| Multi-read confirmation | ✅ | `src/hooks/use-barcode-scanner.ts:58-59,149-157` |
+| Requirement                                 | Implemented                                   | Location                                         |
+| ------------------------------------------- | --------------------------------------------- | ------------------------------------------------ |
+| EAN-13 checksum validation                  | ✅                                            | `src/lib/validate-barcode.ts`                    |
+| Multi-read confirmation                     | ✅                                            | `src/hooks/use-barcode-scanner.ts:58-59,149-157` |
 | Barcode detection and validation (modified) | ✅ `src/hooks/use-barcode-scanner.ts:144-162` |
 
 ### Scenario Coverage
 
-| Scenario | Covered |
-|---|---|
-| Valid EAN-13 code passes checksum | ✅ |
-| Invalid checksum digit fails | ✅ |
-| Short code fails | ✅ |
-| Non-numeric code fails | ✅ |
-| Digit transposition fails | ✅ |
-| Code confirmed after N consecutive detections | ✅ |
-| Counter resets on different code | ✅ |
-| Custom confirmation threshold | ✅ |
-| Confirmation state resets on new scan | ✅ |
-| Code passes regex but fails checksum → ignored | ✅ |
+| Scenario                                       | Covered |
+| ---------------------------------------------- | ------- |
+| Valid EAN-13 code passes checksum              | ✅      |
+| Invalid checksum digit fails                   | ✅      |
+| Short code fails                               | ✅      |
+| Non-numeric code fails                         | ✅      |
+| Digit transposition fails                      | ✅      |
+| Code confirmed after N consecutive detections  | ✅      |
+| Counter resets on different code               | ✅      |
+| Custom confirmation threshold                  | ✅      |
+| Confirmation state resets on new scan          | ✅      |
+| Code passes regex but fails checksum → ignored | ✅      |
 
 ## Coherence
 
-| Design Decision | Followed |
-|---|---|
-| Pure `validateBarcodeEAN13` function | ✅ |
-| Multi-read tracked via refs (not state) | ✅ |
-| `confirmationThreshold` optional, default 3 | ✅ |
-| 2-second debounce removed | ✅ |
-| Regex pre-filter kept | ✅ |
-| Stale closure fix via `confirmationThresholdRef` | ✅ |
+| Design Decision                                  | Followed |
+| ------------------------------------------------ | -------- |
+| Pure `validateBarcodeEAN13` function             | ✅       |
+| Multi-read tracked via refs (not state)          | ✅       |
+| `confirmationThreshold` optional, default 3      | ✅       |
+| 2-second debounce removed                        | ✅       |
+| Regex pre-filter kept                            | ✅       |
+| Stale closure fix via `confirmationThresholdRef` | ✅       |
 
 ## Issues
 

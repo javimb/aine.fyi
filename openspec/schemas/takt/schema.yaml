@@ -6,11 +6,11 @@ description: >
   Requirements:
     - Superpowers plugin, providing skills: brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, finishing-a-development-branch.
     - Subagent-capable platform (Claude Code, OpenCode, Codex, etc.). This schema does not support runtimes without subagent support, because the alternative executor (executing-plans) loses TDD and code-review transitive activation, defeating Superpowers' value. If your platform lacks subagent support, use the spec-driven schema instead.
-  
+
   Each artifact creation and apply step verifies its required Superpowers skills before invoking, and surfaces a clear error if any are missing.
 
   Workflow: brainstorm → design → proposal → specs → plan → apply → verify → retrospective → PR
-  
+
   Apply phase uses git worktrees + subagent-driven-development, which brings TDD and code-review transitively.
 
 artifacts:
@@ -283,7 +283,7 @@ artifacts:
          - If verify.md contains failing items, address them BEFORE writing the retro
 
       2. **Write the retrospective sections** 
-      
+
          Each claim mentions a commit hash, file path, test name, or measurable fact.
 
          The retrospective has §0 Evidence (quantitative front-matter) plus 6 analysis sections (§1–§6). Downstream analysis bullets reference §0 instead of inlining `[evidence: commit X]` per line.

@@ -70,6 +70,19 @@
 > **Why**: Renaming `Exhaustive project runs in parallel` to `Exhaustive project runs in parallel locally and serially in CI` in a MODIFIED delta failed `openspec validate --strict` because archive refuses to drop existing scenario names (`fix-report.md`, `c3e33f4`).
 > **How to apply**: When writing `## MODIFIED Requirements` that restates an existing requirement, copy every existing `#### Scenario:` heading verbatim and update only its WHEN/THEN lines; add new scenario names for new behavior instead of renaming old ones.
 
+<a id="prettier-check-scans-nested-gitignored-sdd-scratch"></a>
+
+### prettier-check-scans-nested-gitignored-sdd-scratch — Local `prettier --check .` scans nested-gitignored `.superpowers/sdd/plan/*.md` scratch files; format scratch in place (uncommitted) rather than widening `.prettierignore`
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [enforce-prettier-formatting-in-ci](changes/archive/2026-12-31-enforce-prettier-formatting-in-ci/retrospective.md) (commit `2114f74`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: Prettier does not honor `.superpowers/sdd/.gitignore`, so local `npm run format:check` warned on 3 untracked scratch files during Task 1 and the implementer had to format them in place (`task-1-report.md`); the committed tree and CI were unaffected, and adding `.superpowers` to `.prettierignore` was out of scope for issue #67.
+> **How to apply**: When running `npm run format:check` / `npx prettier --check .` locally inside an SDD workspace, if Prettier only flags `.superpowers/sdd/plan/*.md` scratch files, format those untracked files in place (`npx prettier --write .superpowers/sdd/plan/*.md`) and never commit them or add `.superpowers` to repo `.prettierignore` unless the task explicitly changes formatting ignore policy.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>

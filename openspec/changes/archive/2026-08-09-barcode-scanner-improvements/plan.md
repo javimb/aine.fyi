@@ -13,6 +13,7 @@
 ## Task 1: EAN-13 Checksum Validation
 
 **Files:**
+
 - Create: `src/lib/validate-barcode.ts`
 - Create: `src/lib/validate-barcode.test.ts`
 
@@ -96,6 +97,7 @@ git commit -m "feat(validate): add EAN-13 checksum validation function"
 ## Task 2: Multi-Read Confirmation in Hook
 
 **Files:**
+
 - Modify: `src/hooks/use-barcode-scanner.ts`
 - Modify: `src/hooks/use-barcode-scanner.test.ts`
 
@@ -221,9 +223,10 @@ it("resets confirmation state on new scan session", async () => {
     await result.current.startScanning();
   });
 
-  const secondCb = mockQuagga.onDetected.mock.calls[
-    mockQuagga.onDetected.mock.calls.length - 1
-  ][0];
+  const secondCb =
+    mockQuagga.onDetected.mock.calls[
+      mockQuagga.onDetected.mock.calls.length - 1
+    ][0];
 
   await act(async () => {
     secondCb({ codeResult: { code: "8470006543214" } });
@@ -344,6 +347,7 @@ git commit -m "feat(scanner): replace debounce with EAN-13 checksum and multi-re
 ## Task 3: Update Existing Tests
 
 **Files:**
+
 - Modify: `src/hooks/use-barcode-scanner.test.ts`
 
 - [ ] **Step 1: Write failing test — code passes regex but fails checksum should be ignored**

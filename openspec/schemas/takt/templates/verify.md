@@ -108,12 +108,13 @@ equivalent automated test coverage. If no equivalent automated test exists, that
 item should be treated as a **genuine gap** rather than a reasonable deferral,
 and should be recorded in the retrospective Misses.
 
-| Deferred dogfood (plan §)                       | Equivalent automated test                                 | Coverage assessment                                       | Genuine gap?           |
-| ----------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | ---------------------- |
+| Deferred dogfood (plan §)                       | Equivalent automated test                                 | Coverage assessment                                       | Genuine gap?            |
+| ----------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | ----------------------- |
 | e.g. §11.3 `compose up + curl /actuator/health` | `LinebcIntegrationApplicationTests` (Testcontainers, 24s) | Spring context boot + Flyway migration + main bean wiring | ❌ equivalently covered |
-| —                                               | —                                                         | —                                                         | —                      |
+| —                                               | —                                                         | —                                                         | —                       |
 
 > **Interpretation rules**:
+>
 > - "Equivalent" = the automated test's assertion set is a superset of the manual dogfood's expected assertions
 > - "Coverage assessment" = list the layers actually exercised (context / DB schema / wiring / HTTP path / etc.)
 > - Any row with "genuine gap = ✅" can still result in an Overall PASS, but must leave a follow-up entry in the retrospective
