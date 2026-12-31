@@ -86,7 +86,7 @@ PW_PROD_SERVER=1 mise exec node@22 -- npx playwright test --project=smoke
 PW_PROD_SERVER=1 mise exec node@22 -- npx playwright test --project=exhaustive
 ```
 
-Expected: all tests pass; dev exhaustive uses default local parallelism; prod smoke then exhaustive run serially against the shared production server (not parallel). If the dev run leaves port 3000 in use, wait for the server to stop before the next run.
+Expected: all tests pass; dev exhaustive uses default local parallelism; prod smoke then exhaustive run sequentially against the shared production server (exhaustive stays locally parallel because `CI` is unset; serial CI behavior is covered by `workers: process.env.CI ? 1 : undefined`). If the dev run leaves port 3000 in use, wait for the server to stop before the next run.
 
 - [x] **Step 3: Run unit/typecheck/lint/format checks**
 
