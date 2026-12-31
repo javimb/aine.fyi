@@ -159,13 +159,13 @@ Expected: workflow diff adds only the `Format check` step in `check`; `e2e`/`ope
 
 - No file changes beyond prior tasks plus verification/retrospective/learnings/archive artifacts created by the controller.
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `mise exec node@22 -- git push -u origin t3/issue-67`
 
 Expected: branch pushed, pre-push hooks (if any) pass.
 
-- [ ] **Step 2: Create pull request via `gh` CLI**
+- [x] **Step 2: Create pull request via `gh` CLI**
 
 Run: `gh pr create --base t3/issue-68 --head t3/issue-67 --title "ci(format): enforce Prettier formatting check in CI" --body-file <generated PR body>`
 
