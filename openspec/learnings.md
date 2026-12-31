@@ -38,7 +38,7 @@
 - **Status**: pending
 - **Severity**: 🟡
 - **Destination**: AGENTS.md
-- **Origins**: [reduce-yellow-classifications-missing-atc](changes/archive/2026-12-31-reduce-yellow-classifications-missing-atc/retrospective.md) (commit `1b5a1bc`)
+- **Origins**: [reduce-yellow-classifications-missing-atc](changes/archive/2026-12-31-reduce-yellow-classifications-missing-atc/retrospective.md) (commit `1b5a1bc`, PR [#55](https://github.com/javimb/aine.fyi/pull/55))
 - **Occurrences**: 1
 
 > **Why**: Final whole-branch review flagged that rewriting the existing long `ATC subgroup to family mapping` requirement under `MODIFIED Requirements` dropped tag-fallback rules, prefix regex, the expected-family table, and monitoring note; the delta had been condensed only to clear strict validation's 500-char warning (`1b5a1bc`).
