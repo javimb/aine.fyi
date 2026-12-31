@@ -109,13 +109,13 @@ Expected: full unit suite passes, coverage thresholds met (no decrease), tsc/lin
 
 - No file changes beyond prior tasks plus verification/retrospective/learnings/archive artifacts created by the controller.
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `mise exec node@22 -- git push -u origin t3/issue-68`
 
 Expected: branch pushed, pre-push hooks (if any) pass.
 
-- [ ] **Step 2: Create pull request via `gh` CLI**
+- [x] **Step 2: Create pull request via `gh` CLI**
 
 Run: `gh pr create --base t3/issue-69 --head t3/issue-68 --title "ci(e2e): make exhaustive CI concurrency explicit" --body-file <generated PR body>`
 
