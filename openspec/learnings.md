@@ -31,6 +31,19 @@
 > **Why**: Task 1 trimmed the query for `pushState` and the API call but never wrote it back into the input; tests only checked the URL/request and missed the spec requirement that the input shows the trimmed query. The final whole-branch review caught it (`af506be`).
 > **How to apply**: When a spec or design says a user-submitted value is normalized before being persisted/sent, add an assertion on the visible control value (e.g., `expect(input.value).toBe("ibuprofeno")`) after submit, not only on the URL, state setters, or request payload.
 
+<a id="preserve-existing-requirements-when-delta-length-warning"></a>
+
+### preserve-existing-requirements-when-delta-length-warning — Don't condense an existing requirement to satisfy the 500-char delta warning; leave it untouched and add a separate ADDED requirement
+
+- **Status**: pending
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [reduce-yellow-classifications-missing-atc](changes/archive/2026-12-31-reduce-yellow-classifications-missing-atc/retrospective.md) (commit `1b5a1bc`, PR [#55](https://github.com/javimb/aine.fyi/pull/55))
+- **Occurrences**: 1
+
+> **Why**: Final whole-branch review flagged that rewriting the existing long `ATC subgroup to family mapping` requirement under `MODIFIED Requirements` dropped tag-fallback rules, prefix regex, the expected-family table, and monitoring note; the delta had been condensed only to clear strict validation's 500-char warning (`1b5a1bc`).
+> **How to apply**: When a change needs to update behavior covered by an existing requirement that already exceeds 500 chars, do not rewrite/condense it under `MODIFIED Requirements`; leave the existing requirement verbatim and add a focused `ADDED` requirement (with scenarios) for the new behavior, then run `openspec validate <change> --strict --json` to confirm no new warnings.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>

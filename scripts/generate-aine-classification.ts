@@ -12,6 +12,11 @@ import {
 } from "./classify-utils";
 
 const AEMPS_URL = "https://listadomedicamentos.aemps.gob.es/prescripcion.zip";
+const CIMA_BASE_URL = "https://cima.aemps.es/cima/rest";
+const CIMA_HEADERS = {
+  Accept: "application/json",
+  "User-Agent": "Mozilla/5.0",
+};
 
 function downloadZip(url: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -49,7 +54,9 @@ function extractZip(buffer: Buffer, destDir: string): void {
   fs.unlinkSync(zipPath);
 }
 
-function parsePrincipios(xmlDir: string): Map<number, string> {
+export function parsePrincipios(
+  xmlDir: string,
+): Map<number, { name: string; code: string }> {
   const filePath = path.join(xmlDir, "DICCIONARIO_PRINCIPIOS_ACTIVOS.xml");
   if (!fs.existsSync(filePath)) {
     console.error(`Missing file: ${filePath}`);
@@ -68,18 +75,118 @@ function parsePrincipios(xmlDir: string): Map<number, string> {
   }
 
   const entries = root.principiosactivos;
-  const items: Array<{ nroprincipioactivo: number; principioactivo: string }> =
-    Array.isArray(entries) ? entries : [entries];
+  const items: Array<{
+    nroprincipioactivo: number;
+    principioactivo: string;
+    codigoprincipioactivo?: string;
+  }> = Array.isArray(entries) ? entries : [entries];
 
-  const map = new Map<number, string>();
+  const map = new Map<number, { name: string; code: string }>();
   for (const entry of items) {
     const nro = Number(entry.nroprincipioactivo);
     const name = String(entry.principioactivo).toUpperCase().trim();
+    const code = String(entry.codigoprincipioactivo ?? "").trim();
     if (nro && name) {
-      map.set(nro, name);
+      map.set(nro, { name, code });
     }
   }
   return map;
+}
+
+export function cimaPrincipioId(codigo: string): number | null {
+  const match = codigo.trim().match(/^(\d+)/);
+  if (!match) return null;
+  const id = Number(match[1]);
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+export function selectCimaNregistro(resultados: unknown): string | null {
+  if (!Array.isArray(resultados)) return null;
+
+  const numeric: Array<{ value: string; n: number }> = [];
+  const nonNumeric: string[] = [];
+
+  for (const entry of resultados) {
+    if (entry === null || typeof entry !== "object") continue;
+    const raw = (entry as { nregistro?: unknown }).nregistro;
+    if (typeof raw !== "string" && typeof raw !== "number") continue;
+    const value = String(raw).trim();
+    if (!value) continue;
+    const n = Number(value);
+    if (Number.isFinite(n)) {
+      numeric.push({ value, n });
+    } else {
+      nonNumeric.push(value);
+    }
+  }
+
+  numeric.sort((a, b) => a.n - b.n);
+  nonNumeric.sort((a, b) => a.localeCompare(b));
+
+  const firstNumeric = numeric[0];
+  if (firstNumeric) return firstNumeric.value;
+  return nonNumeric[0] ?? null;
+}
+
+export function extractCimaAtcCodes(
+  detail: unknown,
+  cimaId: number,
+): Set<string> {
+  const empty = new Set<string>();
+  if (detail === null || typeof detail !== "object") return empty;
+
+  const record = detail as { principiosActivos?: unknown; atcs?: unknown };
+  const principiosActivos = record.principiosActivos;
+  if (!Array.isArray(principiosActivos)) return empty;
+
+  const idMatches = principiosActivos.some(
+    (pa) =>
+      pa !== null &&
+      typeof pa === "object" &&
+      Number((pa as { id?: unknown }).id) === cimaId,
+  );
+  if (!idMatches) return empty;
+
+  const atcs = record.atcs;
+  if (!Array.isArray(atcs)) return empty;
+
+  const codes = new Set<string>();
+  for (const atc of atcs) {
+    if (atc === null || typeof atc !== "object") continue;
+    const code = String((atc as { codigo?: unknown }).codigo ?? "").trim();
+    if (code) codes.add(code);
+  }
+  return codes;
+}
+
+export async function fetchCimaAtcCodes(
+  cimaId: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Set<string>> {
+  try {
+    const listRes = await fetchImpl(
+      `${CIMA_BASE_URL}/medicamentos?idpractiv1=${cimaId}&npactiv=1`,
+      { headers: CIMA_HEADERS },
+    );
+    if (!listRes.ok) return new Set();
+    const listBody: unknown = await listRes.json();
+    const resultados =
+      listBody !== null && typeof listBody === "object"
+        ? (listBody as { resultados?: unknown }).resultados
+        : undefined;
+    const nregistro = selectCimaNregistro(resultados);
+    if (!nregistro) return new Set();
+
+    const detailRes = await fetchImpl(
+      `${CIMA_BASE_URL}/medicamento?nregistro=${encodeURIComponent(nregistro)}`,
+      { headers: CIMA_HEADERS },
+    );
+    if (!detailRes.ok) return new Set();
+    const detail: unknown = await detailRes.json();
+    return extractCimaAtcCodes(detail, cimaId);
+  } catch {
+    return new Set();
+  }
 }
 
 function parsePrescripcion(xmlDir: string): Map<number, Set<string>> {
@@ -297,10 +404,28 @@ async function main() {
     let greenCount = 0;
     let yellowCount = 0;
 
-    for (const [nro, name] of principios) {
-      const atcCodes = principioToAtc.get(nro);
+    const cimaCache = new Map<number, Set<string>>();
+    let cimaFallbackCount = 0;
+
+    for (const [nro, principio] of principios) {
+      let atcCodes = principioToAtc.get(nro);
+      if ((!atcCodes || atcCodes.size === 0) && principio.code) {
+        const cimaId = cimaPrincipioId(principio.code);
+        if (cimaId !== null) {
+          let cached = cimaCache.get(cimaId);
+          if (!cached) {
+            cached = await fetchCimaAtcCodes(cimaId);
+            cimaCache.set(cimaId, cached);
+          }
+          if (cached.size > 0) {
+            atcCodes = cached;
+            cimaFallbackCount++;
+          }
+        }
+      }
+
       const result = classifyPrincipio(atcCodes, familyMap);
-      classification.set(name, result);
+      classification.set(principio.name, result);
 
       if (result.level === "RED") redCount++;
       else if (result.level === "AMBER") amberCount++;
@@ -310,6 +435,9 @@ async function main() {
 
     console.log(
       `Classified ${classification.size} principios: RED=${redCount}, AMBER=${amberCount}, GREEN=${greenCount}, YELLOW=${yellowCount}`,
+    );
+    console.log(
+      `CIMA fallback supplied ATC codes for ${cimaFallbackCount} principios`,
     );
 
     const spotChecks: Array<[string, Level]> = [
