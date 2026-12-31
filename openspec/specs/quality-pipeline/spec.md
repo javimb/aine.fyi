@@ -56,7 +56,7 @@ The CI workflow SHALL include an `openspec` job that validates the repository's 
 
 ### Requirement: Check job (merge gate)
 
-The CI workflow SHALL include a `check` job that runs: Next.js build, ESLint, TypeScript typecheck (`tsc --noEmit`), and Vitest unit tests with coverage (enforcing 80% threshold). This job MUST pass before a pull request can be merged. This job SHALL NOT run E2E tests.
+The CI workflow SHALL include a `check` job that runs: Next.js build, ESLint, Prettier formatting check (`npm run format:check`), TypeScript typecheck (`tsc --noEmit`), and Vitest unit tests with coverage (enforcing 80% threshold). This job MUST pass before a pull request can be merged. This job SHALL NOT run E2E tests.
 
 #### Scenario: All check steps pass
 
@@ -71,6 +71,11 @@ The CI workflow SHALL include a `check` job that runs: Next.js build, ESLint, Ty
 #### Scenario: Build or typecheck fails
 
 - **WHEN** `next build` or `tsc --noEmit` fails
+- **THEN** the check job SHALL fail and block the PR from merging
+
+#### Scenario: Formatting check fails
+
+- **WHEN** `npm run format:check` reports a file not formatted according to Prettier
 - **THEN** the check job SHALL fail and block the PR from merging
 
 ### Requirement: E2E job (merge gate)
