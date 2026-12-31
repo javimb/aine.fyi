@@ -46,7 +46,7 @@
 - Consumes: current `package.json` with `"shadcn": "^4.4.0"` in `dependencies`; pinned Node 22 / npm 10 via `mise`.
 - Produces: `shadcn` under `devDependencies` only; regenerated lockfile matching the move; runtime import confirmed absent.
 
-- [ ] **Step 1: Move shadcn in package.json**
+- [x] **Step 1: Move shadcn in package.json**
 
 `No new test: dependency-manifest move with no behavioral test seam; verified by package.json/lock diff inspection, import grep, and acceptance gates below.`
 
@@ -55,7 +55,7 @@ Edit `package.json`:
 - Remove `"shadcn": "^4.4.0",` from `dependencies`.
 - Add `"shadcn": "^4.4.0",` to `devDependencies` in alphabetical order, after `"prettier": "^3.8.3",` and before `"tailwindcss": "^4",`.
 
-- [ ] **Step 2: Regenerate package-lock.json with the pinned toolchain**
+- [x] **Step 2: Regenerate package-lock.json with the pinned toolchain**
 
 Run:
 
@@ -71,7 +71,7 @@ git diff -- package.json package-lock.json
 
 Expected: `package.json` shows only the shadcn move; `package-lock.json` root `packages[""].dependencies` loses `shadcn`, root `packages[""].devDependencies` gains `shadcn`, and any other lock changes are limited to `"dev": true` flags on shadcn's dev-only subtree (no version/resolved/integrity changes). If unrelated churn appears, stop and report.
 
-- [ ] **Step 3: Verify acceptance gates**
+- [x] **Step 3: Verify acceptance gates**
 
 Run:
 
@@ -89,7 +89,7 @@ openspec validate move-shadcn-to-dev-dependencies --strict --json
 
 Expected: import grep finds nothing (command exits 0 because `! grep`); `npm ci` exit 0; `npm run build` exit 0 (confirms `shadcn/tailwind.css` build-time import resolves); lint 0 errors (1 pre-existing `layout.tsx` unused-import warning allowed); 30 files / 317 tests pass with coverage 93.07% stmts / 88.05% branches / 81.08% funcs / 93.07% lines (thresholds 80/80); tsc exit 0; `format:check` exit 0; OpenSpec `--all` 12/12 specs valid (plus change valid) and strict change validation `issues: []`.
 
-- [ ] **Commit:** `chore(deps): move shadcn to devDependencies`
+- [x] **Commit:** `chore(deps): move shadcn to devDependencies`
 
 ---
 
