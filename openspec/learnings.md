@@ -5,71 +5,6 @@
 
 ## Pending
 
-<a id="focus-trap-conditional-unmount-recovery"></a>
-
-### focus-trap-conditional-unmount-recovery — When a modal/dialog conditionally unmounts a focused control, add a focus-recovery effect keyed on the state transitions and assert focus at each transition
-
-- **Status**: pending
-- **Severity**: 🟡
-- **Destination**: AGENTS.md
-- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `a97f7ac`, PR [#49](https://github.com/javimb/aine.fyi/pull/49))
-- **Occurrences**: 1
-
-> **Why**: Clicking Retry cleared `error` synchronously and unmounted the focused alert button, dropping focus to `<body>` while the scanner dialog was still open; the Tab trap only recovered on the next keypress. Task 2's deferred "retry test doesn't assert focus after retry" hid this until the final whole-branch review caught it as Important (`a97f7ac`).
-> **How to apply**: Whenever a dialog with a focus-trap spec has a button whose click conditionally unmounts the focused UI (alert → scanning, loading → success/error), run an effect keyed on the state changes that re-focuses the first focusable inside the dialog when `document.activeElement` is outside it, and assert focus stays inside the dialog after every such transition in both unit and E2E tests.
-
-<a id="normalized-query-ui-state-assertions"></a>
-
-### normalized-query-ui-state-assertions — When a submitted value is normalized (trimmed/canonicalized) for a request or URL, assert the normalized value in the visible form control too
-
-- **Status**: pending
-- **Severity**: 🟡
-- **Destination**: AGENTS.md
-- **Origins**: [persist-search-query-in-url](changes/archive/2026-12-31-persist-search-query-in-url/retrospective.md) (commit `af506be`, PR [#53](https://github.com/javimb/aine.fyi/pull/53))
-- **Occurrences**: 1
-
-> **Why**: Task 1 trimmed the query for `pushState` and the API call but never wrote it back into the input; tests only checked the URL/request and missed the spec requirement that the input shows the trimmed query. The final whole-branch review caught it (`af506be`).
-> **How to apply**: When a spec or design says a user-submitted value is normalized before being persisted/sent, add an assertion on the visible control value (e.g., `expect(input.value).toBe("ibuprofeno")`) after submit, not only on the URL, state setters, or request payload.
-
-<a id="preserve-existing-requirements-when-delta-length-warning"></a>
-
-### preserve-existing-requirements-when-delta-length-warning — Don't condense an existing requirement to satisfy the 500-char delta warning; leave it untouched and add a separate ADDED requirement
-
-- **Status**: pending
-- **Severity**: 🟡
-- **Destination**: AGENTS.md
-- **Origins**: [reduce-yellow-classifications-missing-atc](changes/archive/2026-12-31-reduce-yellow-classifications-missing-atc/retrospective.md) (commit `1b5a1bc`, PR [#55](https://github.com/javimb/aine.fyi/pull/55))
-- **Occurrences**: 1
-
-> **Why**: Final whole-branch review flagged that rewriting the existing long `ATC subgroup to family mapping` requirement under `MODIFIED Requirements` dropped tag-fallback rules, prefix regex, the expected-family table, and monitoring note; the delta had been condensed only to clear strict validation's 500-char warning (`1b5a1bc`).
-> **How to apply**: When a change needs to update behavior covered by an existing requirement that already exceeds 500 chars, do not rewrite/condense it under `MODIFIED Requirements`; leave the existing requirement verbatim and add a focused `ADDED` requirement (with scenarios) for the new behavior, then run `openspec validate <change> --strict --json` to confirm no new warnings.
-
-<a id="precedence-tests-need-distinct-outcomes"></a>
-
-### precedence-tests-need-distinct-outcomes — When a spec says one source wins over another, test precedence with inputs whose outputs differ; also test invalid-preferred + valid-fallback as its own case
-
-- **Status**: pending
-- **Severity**: 🟡
-- **Destination**: AGENTS.md
-- **Origins**: [datamatrix-support](changes/datamatrix-support/retrospective.md) (commit `0ff8d07`, branch `t3/datamatrix-support`)
-- **Occurrences**: 1
-
-> **Why**: Task 1's "prefers and validates AI 712" fixture had AI 01 and AI 712 producing the same CN/EAN-13, and the invalid-712 test had no AI 01 present; preferring AI 01 or falling through on invalid 712 would still have passed. Final review caught both as Minors (`src/lib/parse-gs1.test.ts:56-71`).
-> **How to apply**: Whenever a test covers a precedence/fallback rule (AI 712 over 01, cache over network, URL over default), give the preferred and fallback sources different observable outputs and assert the preferred result, plus a separate case where the preferred value is invalid and a valid fallback must still be rejected.
-
-<a id="preserve-adjacent-test-assertions-on-replacement"></a>
-
-### preserve-adjacent-test-assertions-on-replacement — When replacing an existing test, carry over its independent assertions on unchanged behavior
-
-- **Status**: pending
-- **Severity**: 📌
-- **Destination**: AGENTS.md
-- **Origins**: [datamatrix-support](changes/datamatrix-support/retrospective.md) (commit `0ff8d07`, branch `t3/datamatrix-support`)
-- **Occurrences**: 1
-
-> **Why**: Task 2 replaced the old `Html5Qrcode` constructor test with the new formats/ZXing assertion and dropped the only `fps: 10` assertion on `scanner.start` (`src/hooks/use-barcode-scanner.test.ts:418-432`); final review flagged it as a plan-mandated Minor.
-> **How to apply**: Before replacing or renaming a test, list every assertion it made beyond the part being updated (e.g., adjacent calls like `scanner.start` config) and keep those assertions in the replacement or a sibling test.
-
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>
@@ -113,3 +48,73 @@
 
 > **Why**: The plan's assumed empty-results copy differed from the real i18n string, so the test settled for a prefix assertion that would pass even if the rest of the message changed; the final review recommended importing `messages/es-ES.json` for text constants (existing specs share the drift).
 > **How to apply**: When adding Playwright assertions against user-visible Spanish copy (empty states, alerts, button labels), import the constant from `messages/es-ES.json` (or a small shared helper) rather than hardcoding a literal or prefix; keep role/label queries tied to the i18n key.
+
+<a id="focus-trap-conditional-unmount-recovery"></a>
+
+### focus-trap-conditional-unmount-recovery — When a modal/dialog conditionally unmounts a focused control, add a focus-recovery effect keyed on the state transitions and assert focus at each transition
+
+- **Status**: declined
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [e2e-scanner-and-not-found-coverage](changes/archive/2026-12-30-e2e-scanner-and-not-found-coverage/retrospective.md) (commit `a97f7ac`, PR [#49](https://github.com/javimb/aine.fyi/pull/49))
+- **Occurrences**: 1
+- **Resolved**: 2026-12-31 — declined
+
+> **Why**: Clicking Retry cleared `error` synchronously and unmounted the focused alert button, dropping focus to `<body>` while the scanner dialog was still open; the Tab trap only recovered on the next keypress. Task 2's deferred "retry test doesn't assert focus after retry" hid this until the final whole-branch review caught it as Important (`a97f7ac`).
+> **How to apply**: Whenever a dialog with a focus-trap spec has a button whose click conditionally unmounts the focused UI (alert → scanning, loading → success/error), run an effect keyed on the state changes that re-focuses the first focusable inside the dialog when `document.activeElement` is outside it, and assert focus stays inside the dialog after every such transition in both unit and E2E tests.
+
+<a id="normalized-query-ui-state-assertions"></a>
+
+### normalized-query-ui-state-assertions — When a submitted value is normalized (trimmed/canonicalized) for a request or URL, assert the normalized value in the visible form control too
+
+- **Status**: declined
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [persist-search-query-in-url](changes/archive/2026-12-31-persist-search-query-in-url/retrospective.md) (commit `af506be`, PR [#53](https://github.com/javimb/aine.fyi/pull/53))
+- **Occurrences**: 1
+- **Resolved**: 2026-12-31 — declined
+
+> **Why**: Task 1 trimmed the query for `pushState` and the API call but never wrote it back into the input; tests only checked the URL/request and missed the spec requirement that the input shows the trimmed query. The final whole-branch review caught it (`af506be`).
+> **How to apply**: When a spec or design says a user-submitted value is normalized before being persisted/sent, add an assertion on the visible control value (e.g., `expect(input.value).toBe("ibuprofeno")`) after submit, not only on the URL, state setters, or request payload.
+
+<a id="preserve-existing-requirements-when-delta-length-warning"></a>
+
+### preserve-existing-requirements-when-delta-length-warning — Don't condense an existing requirement to satisfy the 500-char delta warning; leave it untouched and add a separate ADDED requirement
+
+- **Status**: promoted
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [reduce-yellow-classifications-missing-atc](changes/archive/2026-12-31-reduce-yellow-classifications-missing-atc/retrospective.md) (commit `1b5a1bc`, PR [#55](https://github.com/javimb/aine.fyi/pull/55))
+- **Occurrences**: 1
+- **Resolved**: 2026-12-31 — promoted to GH issue [javimb/takt#37](https://github.com/javimb/takt/issues/37)
+
+> **Why**: Final whole-branch review flagged that rewriting the existing long `ATC subgroup to family mapping` requirement under `MODIFIED Requirements` dropped tag-fallback rules, prefix regex, the expected-family table, and monitoring note; the delta had been condensed only to clear strict validation's 500-char warning (`1b5a1bc`).
+> **How to apply**: When a change needs to update behavior covered by an existing requirement that already exceeds 500 chars, do not rewrite/condense it under `MODIFIED Requirements`; leave the existing requirement verbatim and add a focused `ADDED` requirement (with scenarios) for the new behavior, then run `openspec validate <change> --strict --json` to confirm no new warnings.
+
+<a id="precedence-tests-need-distinct-outcomes"></a>
+
+### precedence-tests-need-distinct-outcomes — When a spec says one source wins over another, test precedence with inputs whose outputs differ; also test invalid-preferred + valid-fallback as its own case
+
+- **Status**: declined
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [datamatrix-support](changes/datamatrix-support/retrospective.md) (commit `0ff8d07`, branch `t3/datamatrix-support`)
+- **Occurrences**: 1
+- **Resolved**: 2026-12-31 — declined
+
+> **Why**: Task 1's "prefers and validates AI 712" fixture had AI 01 and AI 712 producing the same CN/EAN-13, and the invalid-712 test had no AI 01 present; preferring AI 01 or falling through on invalid 712 would still have passed. Final review caught both as Minors (`src/lib/parse-gs1.test.ts:56-71`).
+> **How to apply**: Whenever a test covers a precedence/fallback rule (AI 712 over 01, cache over network, URL over default), give the preferred and fallback sources different observable outputs and assert the preferred result, plus a separate case where the preferred value is invalid and a valid fallback must still be rejected.
+
+<a id="preserve-adjacent-test-assertions-on-replacement"></a>
+
+### preserve-adjacent-test-assertions-on-replacement — When replacing an existing test, carry over its independent assertions on unchanged behavior
+
+- **Status**: declined
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [datamatrix-support](changes/datamatrix-support/retrospective.md) (commit `0ff8d07`, branch `t3/datamatrix-support`)
+- **Occurrences**: 1
+- **Resolved**: 2026-12-31 — declined
+
+> **Why**: Task 2 replaced the old `Html5Qrcode` constructor test with the new formats/ZXing assertion and dropped the only `fps: 10` assertion on `scanner.start` (`src/hooks/use-barcode-scanner.test.ts:418-432`); final review flagged it as a plan-mandated Minor.
+> **How to apply**: Before replacing or renaming a test, list every assertion it made beyond the part being updated (e.g., adjacent calls like `scanner.start` config) and keep those assertions in the replacement or a sibling test.
