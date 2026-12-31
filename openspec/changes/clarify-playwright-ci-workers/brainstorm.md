@@ -8,7 +8,7 @@
 
 ## Design Summary
 
-Keep `exhaustive` serial in CI as the triage decision requires, and make that intent explicit in `playwright.config.ts` by adding per-project `workers: process.env.CI ? 1 : undefined` to the `exhaustive` project with a comment explaining why (all E2E tests share one production server on a 2-core runner, so parallel workers contend and risk timeouts). Local runs keep Playwright's default parallelism because `workers` evaluates to `undefined`. The top-level `workers: process.env.CI ? 1 : undefined` remains as a safety default. `smoke`, `visual`, and `a11y` stay serial with `workers: 1`. No test code, assertions, or CI workflow steps change.
+Keep `exhaustive` serial in CI as the triage decision requires, and make that intent explicit in `playwright.config.ts` by adding per-project `workers: process.env.CI ? 1 : undefined` to the `exhaustive` project with a comment explaining why (all E2E tests share one production server on the shared `ubuntu-latest` CI runner, so parallel workers contend and risk timeouts). Local runs keep Playwright's default parallelism because `workers` evaluates to `undefined`. The top-level `workers: process.env.CI ? 1 : undefined` remains as a safety default. `smoke`, `visual`, and `a11y` stay serial with `workers: 1`. No test code, assertions, or CI workflow steps change.
 
 ## Alternatives Considered
 
@@ -23,7 +23,7 @@ Keep `exhaustive` serial in CI as the triage decision requires, and make that in
 
 - **Approach**: Set exhaustive `workers: 2` or `undefined` under CI and verify stability across runs.
 - **Pros**: Faster exhaustive job.
-- **Cons**: Contradicts triage decision; shared production server on a 2-core runner risks resource contention/timeouts; issue requires stability across repeated runs, which cannot be proven locally.
+- **Cons**: Contradicts triage decision; shared production server on the shared resource-constrained `ubuntu-latest` CI runner risks resource contention/timeouts; issue requires stability across repeated runs, which cannot be proven locally.
 - **Why not chosen**: Explicitly rejected by issue triage.
 
 ### Option C: Comment only, keep relying on global workers
@@ -35,15 +35,15 @@ Keep `exhaustive` serial in CI as the triage decision requires, and make that in
 
 ## Agreed Approach
 
-Option A. Add explicit per-project CI-serial `workers` and an explanatory comment to the `exhaustive` project in `playwright.config.ts`, leave all other config and test semantics untouched, and prove local parallel + prod serial runs pass. Add a `quality-pipeline` delta requirement documenting CI serial exhaustive concurrency while local runs remain parallel.
+Option A. Add explicit per-project CI-serial `workers` and an explanatory comment to the `exhaustive` project in `playwright.config.ts`, leave all other config and test semantics untouched, and prove local parallel + prod serial runs pass. Modify the existing `quality-pipeline` `Playwright configuration` and `Playwright project configuration` requirements via the delta to document CI serial exhaustive concurrency while local runs remain parallel.
 
 ## Key Decisions
 
-- `exhaustive` project gets `workers: process.env.CI ? 1 : undefined` and a why-comment about the shared production server on the 2-core CI runner.
+- `exhaustive` project gets `workers: process.env.CI ? 1 : undefined` and a why-comment about the shared production server on the shared `ubuntu-latest` CI runner.
 - Top-level `workers: process.env.CI ? 1 : undefined` stays as a default.
 - `smoke`, `visual`, and `a11y` remain `workers: 1`.
 - No new unit test: config-only explicitness has no behavior to unit-test; verified by Playwright dev/prod runs and config read.
-- Delta on `quality-pipeline` adds a focused requirement for explicit CI exhaustive concurrency.
+- Delta on `quality-pipeline` modifies the existing `Playwright configuration` and `Playwright project configuration` requirements to make CI exhaustive concurrency explicit.
 
 ## Open Questions
 

@@ -4,7 +4,7 @@
 
 **Goal:** Make the intended concurrency for the `exhaustive` Playwright project explicit in `playwright.config.ts` (serial in CI with explanatory comment, default parallelism locally), without changing test semantics or CI workflow.
 
-**Architecture:** Add `workers: process.env.CI ? 1 : undefined` and a why-comment to the `exhaustive` project in `playwright.config.ts`. Keep top-level workers and serial `smoke`/`visual`/`a11y` projects unchanged. Add a `quality-pipeline` delta requirement and verify via config read plus dev/prod Playwright runs.
+**Architecture:** Add `workers: process.env.CI ? 1 : undefined` and a why-comment to the `exhaustive` project in `playwright.config.ts`. Keep top-level workers and serial `smoke`/`visual`/`a11y` projects unchanged. Modify the existing `quality-pipeline` requirements via `## MODIFIED Requirements` and verify via config read plus dev/prod Playwright runs.
 
 **Tech Stack:** Playwright Test 1.66, TypeScript, Next.js 16 production server.
 
@@ -21,13 +21,14 @@
 - Coverage must not decrease; `npm run test:coverage` must keep 80% line / 80% branch thresholds and `vitest.config.ts` stays untouched.
 - No new dependencies; no changes to `messages/es-ES.json`, API routes, test semantics/assertions, CI workflow, or visual baselines.
 - Keep `smoke`, `visual`, and `a11y` projects serial (`workers: 1`) and keep top-level `workers: process.env.CI ? 1 : undefined`.
+- The delta MODIFIES the two existing `quality-pipeline` requirements (`Playwright configuration` and `Playwright project configuration`) via `## MODIFIED Requirements` (no duplicate ADDED requirement), keeps each requirement paragraph under 500 chars, and `openspec validate clarify-playwright-ci-workers --strict --json` reports no issues.
 - Schema rules — Comments explain why, never what; No tests that only pin non-behavior (config or version values, file or dependency presence, constants); Versions and coordinates live where the project centralises them.
 - Project rules — conventional commits; pre-commit gates must pass; TDD mandatory (except steps explicitly marked `No new test`); coverage must not decrease.
 - `No new test` marker: this change is config-only explicitness with no behavioral test seam; Task 1 step is marked `No new test` and names its verification commands.
 
 ## Review Focus
 
-- `exhaustive` project has explicit `workers: process.env.CI ? 1 : undefined` with a comment explaining shared production server on a 2-core CI runner.
+- `exhaustive` project has explicit `workers: process.env.CI ? 1 : undefined` with a comment explaining the shared production server on the shared `ubuntu-latest` CI runner.
 - Local exhaustive runs still use default parallelism (`workers` undefined); CI exhaustive runs use 1 worker.
 - `smoke`, `visual`, `a11y` remain `workers: 1`; top-level `workers` unchanged.
 - No test files, assertions, CI workflow, dependencies, or visual baselines changed.
@@ -68,8 +69,8 @@ with:
       testIgnore: [/visual\//, /a11y\//],
       use: { ...devices["Desktop Chrome"] },
       fullyParallel: true,
-      // Keep exhaustive serial in CI: all tests share one production server on a
-      // 2-core GitHub runner, so parallel workers contend and risk timeouts.
+      // Keep exhaustive serial in CI: all tests share one production server on the
+      // shared ubuntu-latest CI runner, so parallel workers contend and risk timeouts.
       workers: process.env.CI ? 1 : undefined,
     },
 ```

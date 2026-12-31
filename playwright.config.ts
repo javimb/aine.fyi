@@ -35,8 +35,8 @@ export default defineConfig({
       testIgnore: [/visual\//, /a11y\//],
       use: { ...devices["Desktop Chrome"] },
       fullyParallel: true,
-      // Keep exhaustive serial in CI: all tests share one production server on a
-      // 2-core GitHub runner, so parallel workers contend and risk timeouts.
+      // Keep exhaustive serial in CI: all tests share one production server on the
+      // shared ubuntu-latest CI runner, so parallel workers contend and risk timeouts.
       workers: process.env.CI ? 1 : undefined,
     },
     {
