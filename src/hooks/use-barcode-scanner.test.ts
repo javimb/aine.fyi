@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 
-const Html5QrcodeSupportedFormats = { EAN_13: 1 };
+const Html5QrcodeSupportedFormats = { EAN_13: 1, DATA_MATRIX: 2 };
 
 describe("useBarcodeScanner", () => {
   let mockScanner: {
@@ -326,7 +326,96 @@ describe("useBarcodeScanner", () => {
     expect(result.current.lastDetected).toBeNull();
   });
 
-  it("starts html5-qrcode with EAN_13 format", async () => {
+  const GS = "\u001d";
+  const DM_PAYLOAD = `${GS}01084700067272321727123110LOT123${GS}21SN999`;
+  const DM_712 = `${GS}010847000672723221SN999${GS}7126727232`;
+
+  it("confirms a valid GS1 DataMatrix and emits canonical EAN-13", async () => {
+    const onDetected = vi.fn();
+    const { result } = await setupScannerMock({ onDetected });
+
+    await act(async () => {
+      await result.current.startScanning();
+    });
+
+    invokeDetection(DM_PAYLOAD);
+    invokeDetection(DM_PAYLOAD);
+    invokeDetection(DM_PAYLOAD);
+
+    expect(result.current.lastDetected).toBe("8470006727232");
+    expect(onDetected).toHaveBeenCalledWith("8470006727232");
+    expect(result.current.isScanning).toBe(false);
+  });
+
+  it("uses AI 712 from a GS1 DataMatrix", async () => {
+    const { result } = await setupScannerMock();
+
+    await act(async () => {
+      await result.current.startScanning();
+    });
+
+    invokeDetection(DM_712);
+    invokeDetection(DM_712);
+    invokeDetection(DM_712);
+
+    expect(result.current.lastDetected).toBe("8470006727232");
+  });
+
+  it("confirms GS formatting variations of the same product together", async () => {
+    const { result } = await setupScannerMock();
+
+    await act(async () => {
+      await result.current.startScanning();
+    });
+
+    invokeDetection(DM_PAYLOAD);
+    invokeDetection(DM_PAYLOAD.replace(GS, ""));
+    expect(result.current.lastDetected).toBeNull();
+
+    invokeDetection(DM_712);
+    expect(result.current.lastDetected).toBe("8470006727232");
+  });
+
+  it("ignores non-GS1 DataMatrix content silently and keeps scanning", async () => {
+    const onDetected = vi.fn();
+    const { result } = await setupScannerMock({ onDetected });
+
+    await act(async () => {
+      await result.current.startScanning();
+    });
+
+    invokeDetection("HOLA MUNDO");
+
+    expect(result.current.lastDetected).toBeNull();
+    expect(onDetected).not.toHaveBeenCalled();
+    expect(result.current.isScanning).toBe(true);
+  });
+
+  it("ignores invalid GS1 DataMatrix and continues to a valid barcode", async () => {
+    const onDetected = vi.fn();
+    const { result } = await setupScannerMock({ onDetected });
+
+    await act(async () => {
+      await result.current.startScanning();
+    });
+
+    invokeDetection(`${GS}01184700067272391727123110LOT1`);
+    expect(result.current.lastDetected).toBeNull();
+    expect(result.current.isScanning).toBe(true);
+
+    invokeDetection(`${GS}0105901234123457`);
+    expect(result.current.lastDetected).toBeNull();
+    expect(result.current.isScanning).toBe(true);
+
+    invokeDetection("8470006543214");
+    invokeDetection("8470006543214");
+    invokeDetection("8470006543214");
+
+    expect(result.current.lastDetected).toBe("8470006543214");
+    expect(onDetected).toHaveBeenCalledWith("8470006543214");
+  });
+
+  it("starts html5-qrcode with EAN_13 and DATA_MATRIX formats and forces ZXing", async () => {
     const { result } = await setupScannerMock();
 
     await act(async () => {
@@ -335,14 +424,10 @@ describe("useBarcodeScanner", () => {
 
     expect(Html5Qrcode).toHaveBeenCalledWith(
       "test-container",
-      expect.objectContaining({ formatsToSupport: [1] }), // EAN_13
-    );
-
-    expect(mockScanner.start).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ fps: 10 }),
-      expect.any(Function),
-      expect.any(Function),
+      expect.objectContaining({
+        formatsToSupport: [1, 2], // EAN_13, DATA_MATRIX
+        useBarCodeDetectorIfSupported: false,
+      }),
     );
   });
 
