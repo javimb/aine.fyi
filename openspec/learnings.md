@@ -44,6 +44,32 @@
 > **Why**: Final whole-branch review flagged that rewriting the existing long `ATC subgroup to family mapping` requirement under `MODIFIED Requirements` dropped tag-fallback rules, prefix regex, the expected-family table, and monitoring note; the delta had been condensed only to clear strict validation's 500-char warning (`1b5a1bc`).
 > **How to apply**: When a change needs to update behavior covered by an existing requirement that already exceeds 500 chars, do not rewrite/condense it under `MODIFIED Requirements`; leave the existing requirement verbatim and add a focused `ADDED` requirement (with scenarios) for the new behavior, then run `openspec validate <change> --strict --json` to confirm no new warnings.
 
+<a id="precedence-tests-need-distinct-outcomes"></a>
+
+### precedence-tests-need-distinct-outcomes — When a spec says one source wins over another, test precedence with inputs whose outputs differ; also test invalid-preferred + valid-fallback as its own case
+
+- **Status**: pending
+- **Severity**: 🟡
+- **Destination**: AGENTS.md
+- **Origins**: [datamatrix-support](changes/datamatrix-support/retrospective.md) (commit `0ff8d07`, branch `t3/datamatrix-support`)
+- **Occurrences**: 1
+
+> **Why**: Task 1's "prefers and validates AI 712" fixture had AI 01 and AI 712 producing the same CN/EAN-13, and the invalid-712 test had no AI 01 present; preferring AI 01 or falling through on invalid 712 would still have passed. Final review caught both as Minors (`src/lib/parse-gs1.test.ts:56-71`).
+> **How to apply**: Whenever a test covers a precedence/fallback rule (AI 712 over 01, cache over network, URL over default), give the preferred and fallback sources different observable outputs and assert the preferred result, plus a separate case where the preferred value is invalid and a valid fallback must still be rejected.
+
+<a id="preserve-adjacent-test-assertions-on-replacement"></a>
+
+### preserve-adjacent-test-assertions-on-replacement — When replacing an existing test, carry over its independent assertions on unchanged behavior
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [datamatrix-support](changes/datamatrix-support/retrospective.md) (commit `0ff8d07`, branch `t3/datamatrix-support`)
+- **Occurrences**: 1
+
+> **Why**: Task 2 replaced the old `Html5Qrcode` constructor test with the new formats/ZXing assertion and dropped the only `fps: 10` assertion on `scanner.start` (`src/hooks/use-barcode-scanner.test.ts:418-432`); final review flagged it as a plan-mandated Minor.
+> **How to apply**: Before replacing or renaming a test, list every assertion it made beyond the part being updated (e.g., adjacent calls like `scanner.start` config) and keep those assertions in the replacement or a sibling test.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>

@@ -9,6 +9,8 @@ import {
 } from "react";
 
 import { validateBarcodeEAN13 } from "@/lib/validate-barcode";
+import { deriveCnFromGs1 } from "@/lib/parse-gs1";
+import { extractCnFromEan13 } from "@/lib/query-detection";
 
 interface UseBarcodeScannerOptions {
   onDetected?: (code: string) => void;
@@ -41,6 +43,20 @@ function getIsSupportedSnapshot() {
 
 function getServerSnapshot() {
   return false;
+}
+
+interface CanonicalBarcode {
+  cn: string;
+  ean13: string;
+}
+
+function normalizeBarcode(decodedText: string): CanonicalBarcode | null {
+  if (/^\d{13}$/.test(decodedText)) {
+    if (!validateBarcodeEAN13(decodedText)) return null;
+    const cn = extractCnFromEan13(decodedText);
+    return cn ? { cn, ean13: decodedText } : null;
+  }
+  return deriveCnFromGs1(decodedText);
 }
 
 export function useBarcodeScanner(
@@ -100,7 +116,11 @@ export function useBarcodeScanner(
       await import("html5-qrcode");
     if (session !== sessionRef.current) return;
     const scanner = new Html5Qrcode(containerId, {
-      formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13],
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.DATA_MATRIX,
+      ],
+      useBarCodeDetectorIfSupported: false,
       verbose: false,
     });
     scannerRef.current = scanner;
@@ -119,18 +139,18 @@ export function useBarcodeScanner(
         { facingMode: "environment" },
         { fps: 10, videoConstraints },
         (decodedText: string) => {
-          const code = decodedText;
-          if (!/^\d{13}$/.test(code)) return;
-          if (!validateBarcodeEAN13(code)) return;
-          if (confirmCodeRef.current === code) confirmCountRef.current += 1;
+          const normalized = normalizeBarcode(decodedText);
+          if (!normalized) return;
+          if (confirmCodeRef.current === normalized.cn)
+            confirmCountRef.current += 1;
           else {
-            confirmCodeRef.current = code;
+            confirmCodeRef.current = normalized.cn;
             confirmCountRef.current = 1;
           }
           if (confirmCountRef.current < confirmationThresholdRef.current)
             return;
-          setLastDetected(code);
-          onDetectedRef.current?.(code);
+          setLastDetected(normalized.ean13);
+          onDetectedRef.current?.(normalized.ean13);
           void stopScanning();
         },
         () => {
