@@ -324,7 +324,7 @@ Expected: full suite passes, coverage thresholds met (no decrease), typecheck/li
 - Consumes: static routes `/manifest.webmanifest`, `/icon-192.png`, `/icon-512.png`, `/og-image.png`, committed files under `public/`, home route `/`, and `messages/es-ES.json` `app.title`/`app.description`.
 - Produces: E2E coverage asserting manifest JSON/link, PNG asset bytes/dimensions, and rendered head metadata tags.
 
-- [ ] **Step 1: Create `e2e/exhaustive/metadata.spec.ts`**
+- [x] **Step 1: Create `e2e/exhaustive/metadata.spec.ts`**
 
 Write:
 
@@ -425,7 +425,7 @@ test.describe("site metadata and web manifest", () => {
 });
 ```
 
-- [ ] **Step 2: Run focused E2E in dev and production modes**
+- [x] **Step 2: Run focused E2E in dev and production modes**
 
 ```bash
 mise exec node@22 -- npx playwright test e2e/exhaustive/metadata.spec.ts e2e/exhaustive/favicon.spec.ts --project=exhaustive
@@ -436,7 +436,7 @@ PW_PROD_SERVER=1 mise exec node@22 -- npx playwright test e2e/exhaustive/metadat
 
 Expected: PASS in both projects and production server. If Next emits a tag shape different from the assertion (e.g. absolute manifest href), report it to the controller rather than weakening the spec; the controller will rule.
 
-- [ ] **Step 3: Verify lint/typecheck and formatting**
+- [x] **Step 3: Verify lint/typecheck and formatting**
 
 ```bash
 mise exec node@22 -- npx tsc --noEmit
@@ -446,7 +446,7 @@ mise exec node@22 -- npx prettier --check src/app/layout.tsx src/app/layout.test
 
 Expected: exit 0 (1 pre-existing `layout.tsx` warning allowed).
 
-- [ ] **Commit:** `test(e2e): cover metadata tags and manifest assets`
+- [x] **Commit:** `test(e2e): cover metadata tags and manifest assets`
 
 ---
 
