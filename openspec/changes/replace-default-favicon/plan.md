@@ -246,7 +246,7 @@ Expected: full suite passes, coverage thresholds met (no decrease), typecheck/li
 - Consumes: static routes `/favicon.ico` and `/icon.svg`, committed files `public/favicon.ico` and `public/icon.svg`, home route `/`, existing `/api/cima*` route-mock pattern, result `[role='article']`.
 - Produces: E2E tests asserting served asset bytes/content type and `<head>` icon links on home and results states.
 
-- [ ] **Step 1: Create `e2e/exhaustive/favicon.spec.ts`**
+- [x] **Step 1: Create `e2e/exhaustive/favicon.spec.ts`**
 
 Write:
 
@@ -311,7 +311,7 @@ test.describe("favicon and project icon assets", () => {
 });
 ```
 
-- [ ] **Step 2: Run the E2E spec in dev and production modes**
+- [x] **Step 2: Run the E2E spec in dev and production modes**
 
 ```bash
 lsof -ti :3000 | xargs kill 2>/dev/null || true
@@ -323,7 +323,7 @@ PW_PROD_SERVER=1 mise exec node@22 -- npx playwright test e2e/exhaustive/favicon
 
 Expected: PASS in both projects and production server.
 
-- [ ] **Step 3: Verify lint/typecheck and formatting**
+- [x] **Step 3: Verify lint/typecheck and formatting**
 
 ```bash
 mise exec node@22 -- npx tsc --noEmit
@@ -332,7 +332,7 @@ mise exec node@22 -- npm run lint
 
 Expected: exit 0 (pre-existing `layout.tsx` warning allowed).
 
-- [ ] **Commit:** `test(e2e): cover project favicon assets and links`
+- [x] **Commit:** `test(e2e): cover project favicon assets and links`
 
 ---
 
