@@ -61,6 +61,10 @@ async function submit(form: Element) {
 }
 
 describe("SearchBar", () => {
+  beforeEach(() => {
+    window.history.replaceState({}, "", "/");
+  });
+
   it("renders form with aria-label from translations", async () => {
     const { default: SearchBar } = await import("./search-bar");
     const { container } = renderWithProvider(<SearchBar />);
@@ -636,6 +640,115 @@ describe("SearchBar", () => {
       expect(
         queryByRole("button", { name: /escanear código de barras/i }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("URL query persistence", () => {
+    it("auto-runs the search for an initial query from the URL", async () => {
+      const { default: SearchBar } = await import("./search-bar");
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ resultados: [] }),
+      });
+      const { container } = renderWithProvider(
+        <SearchBar initialQuery="ibuprofeno" />,
+      );
+      const input = container.querySelector(
+        'input[type="text"]',
+      ) as HTMLInputElement;
+      expect(input.value).toBe("ibuprofeno");
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledWith(
+          "/api/cima?nombre=ibuprofeno",
+        );
+      });
+    });
+
+    it("updates the URL with the trimmed raw query without full navigation", async () => {
+      const { default: SearchBar } = await import("./search-bar");
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ resultados: [] }),
+      });
+      const pushState = vi.spyOn(window.history, "pushState");
+      const { container } = renderWithProvider(<SearchBar />);
+      const input = container.querySelector('input[type="text"]')!;
+      const form = container.querySelector("form")!;
+
+      await fill(input, "  ibuprofeno  ");
+      await submit(form);
+
+      expect(pushState).toHaveBeenCalled();
+      expect(window.location.search).toBe("?q=ibuprofeno");
+      pushState.mockRestore();
+    });
+
+    it("restores query and reruns search on popstate to a URL with q", async () => {
+      const { default: SearchBar } = await import("./search-bar");
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            resultados: [
+              {
+                nombre: "Ibuprofeno",
+                pactivos: "IBUPROFENO",
+                aineAnalysis: { status: "RED", matchedAines: [] },
+              },
+            ],
+          }),
+      });
+      const { container, findAllByText } = renderWithProvider(<SearchBar />);
+
+      window.history.pushState({}, "", "/?q=ibuprofeno");
+      await act(async () => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+
+      const input = container.querySelector(
+        'input[type="text"]',
+      ) as HTMLInputElement;
+      expect(input.value).toBe("ibuprofeno");
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledWith(
+          "/api/cima?nombre=ibuprofeno",
+        );
+      });
+      expect(await findAllByText("Ibuprofeno")).not.toHaveLength(0);
+    });
+
+    it("clears input and results on popstate to a URL without q", async () => {
+      const { default: SearchBar } = await import("./search-bar");
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            resultados: [
+              {
+                nombre: "Ibuprofeno",
+                pactivos: "IBUPROFENO",
+                aineAnalysis: { status: "RED", matchedAines: [] },
+              },
+            ],
+          }),
+      });
+      const { container, findAllByText, queryAllByText } = renderWithProvider(
+        <SearchBar initialQuery="ibuprofeno" />,
+      );
+      expect(await findAllByText("Ibuprofeno")).not.toHaveLength(0);
+
+      window.history.pushState({}, "", "/");
+      await act(async () => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+
+      const input = container.querySelector(
+        'input[type="text"]',
+      ) as HTMLInputElement;
+      expect(input.value).toBe("");
+      await waitFor(() => {
+        expect(queryAllByText("Ibuprofeno")).toHaveLength(0);
+      });
     });
   });
 });

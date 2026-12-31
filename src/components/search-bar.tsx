@@ -27,9 +27,29 @@ export interface SearchResult {
   };
 }
 
-export default function SearchBar() {
+function buildUrlWithQuery(raw: string): string {
+  const url = new URL(window.location.href);
+  const trimmed = raw.trim();
+  if (trimmed) {
+    url.searchParams.set("q", trimmed);
+  } else {
+    url.searchParams.delete("q");
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function pushQueryToUrl(raw: string) {
+  const trimmed = raw.trim();
+  window.history.pushState(null, "", buildUrlWithQuery(trimmed));
+}
+
+export default function SearchBar({
+  initialQuery = "",
+}: {
+  initialQuery?: string;
+} = {}) {
   const t = useTranslations("search");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => initialQuery.trim());
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -37,18 +57,22 @@ export default function SearchBar() {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const requestIdRef = useRef(0);
+  const autoSearchedRef = useRef(false);
 
   const searchWithQuery = useCallback(
     async (rawQuery: string) => {
       const trimmed = rawQuery.trim();
       if (!trimmed) return;
+      const requestId = ++requestIdRef.current;
       setLoading(true);
       setError("");
       setIsEmpty(false);
 
       const queryType = detectQueryType(trimmed);
 
-      function processResponse(data: Record<string, unknown>) {
+      function processResponse(data: Record<string, unknown>, id: number) {
+        if (id !== requestIdRef.current) return;
         if (data.resultados) {
           setResults(data.resultados as SearchResult[]);
           setIsEmpty((data.resultados as unknown[]).length === 0);
@@ -92,24 +116,54 @@ export default function SearchBar() {
             `/api/cima?nombre=${encodeURIComponent(trimmed)}`,
           );
           const fallbackData = await fallbackRes.json();
-          processResponse(fallbackData);
+          processResponse(fallbackData, requestId);
         } else {
-          processResponse(data);
+          processResponse(data, requestId);
         }
       } catch {
+        if (requestId !== requestIdRef.current) return;
         setError(t("error"));
         setResults([]);
         setIsEmpty(false);
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
       }
     },
     [t],
   );
 
+  useEffect(() => {
+    const trimmed = initialQuery.trim();
+    if (!trimmed || autoSearchedRef.current) return;
+    autoSearchedRef.current = true;
+    searchWithQuery(trimmed);
+  }, [initialQuery, searchWithQuery]);
+
+  useEffect(() => {
+    function handlePopState() {
+      const value =
+        new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
+      setQuery(value);
+      if (value) {
+        searchWithQuery(value);
+        return;
+      }
+      requestIdRef.current += 1;
+      setResults([]);
+      setError("");
+      setIsEmpty(false);
+      setLoading(false);
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [searchWithQuery]);
+
   const handleBarcodeDetected = useCallback(
     (code: string) => {
       setQuery(code);
+      pushQueryToUrl(code);
       searchWithQuery(code);
     },
     [searchWithQuery],
@@ -134,7 +188,10 @@ export default function SearchBar() {
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
-    searchWithQuery(query.trim());
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    pushQueryToUrl(trimmed);
+    searchWithQuery(trimmed);
   }
 
   return (
