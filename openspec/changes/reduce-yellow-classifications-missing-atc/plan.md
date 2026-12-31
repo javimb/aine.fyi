@@ -51,7 +51,7 @@
   - `extractCimaAtcCodes(detail: unknown, cimaId: number): Set<string>`
   - `fetchCimaAtcCodes(cimaId: number, fetchImpl?: typeof fetch): Promise<Set<string>>`
 
-- [ ] **Step 1: Write failing tests in `scripts/generate-aine-classification.test.ts`**
+- [x] **Step 1: Write failing tests in `scripts/generate-aine-classification.test.ts`**
 
 Add imports for `parsePrincipios`, `cimaPrincipioId`, `selectCimaNregistro`, `extractCimaAtcCodes`, and `fetchCimaAtcCodes`. Add test suites covering:
 
@@ -75,7 +75,7 @@ Run: `mise exec node@22 -- npx vitest run scripts/generate-aine-classification.t
 
 Expected: FAIL — new exports/behaviors do not exist yet.
 
-- [ ] **Step 2: Implement helpers and integrate fallback in `scripts/generate-aine-classification.ts`**
+- [x] **Step 2: Implement helpers and integrate fallback in `scripts/generate-aine-classification.ts`**
 
 1. Export `parsePrincipios` and change its return type to `Map<number, { name: string; code: string }>`:
    - `name = String(entry.principioactivo).toUpperCase().trim()`
@@ -102,7 +102,7 @@ Run: `mise exec node@22 -- npx vitest run scripts/generate-aine-classification.t
 
 Expected: PASS — all existing and new tests green.
 
-- [ ] **Step 3: Run full unit suite, coverage, typecheck, and lint**
+- [x] **Step 3: Run full unit suite, coverage, typecheck, and lint**
 
 Run:
 
@@ -114,7 +114,7 @@ mise exec node@22 -- npm run lint
 
 Expected: all tests pass; coverage stays at or above 80% line / 80% branch; typecheck and lint exit 0 (pre-existing `src/app/layout.tsx` warning allowed).
 
-- [ ] **Commit:** `feat(classification): add CIMA ATC fallback for missing codes`
+- [x] **Commit:** `feat(classification): add CIMA ATC fallback for missing codes`
 
 ---
 
