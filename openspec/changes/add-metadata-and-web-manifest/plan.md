@@ -470,13 +470,13 @@ Expected: exit 0 (1 pre-existing `layout.tsx` warning allowed).
 
 - No file changes beyond prior tasks plus verification/retrospective/learnings/archive artifacts created by the controller.
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `mise exec node@22 -- git push -u origin t3/issue-69`
 
 Expected: branch pushed, pre-push hooks (if any) pass.
 
-- [ ] **Step 2: Create pull request via `gh` CLI**
+- [x] **Step 2: Create pull request via `gh` CLI**
 
 Run: `gh pr create --base main --head t3/issue-69 --title "feat(metadata): add site metadata, social image and web manifest" --body-file <generated PR body>`
 
