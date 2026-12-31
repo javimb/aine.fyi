@@ -327,4 +327,60 @@ test.describe("exhaustive", () => {
     const error = page.locator("p[role='alert']");
     await expect(error).toBeVisible();
   });
+
+  test("search query in URL auto-runs and updates browser history", async ({
+    page,
+  }) => {
+    await page.route("/api/cima*", async (route) => {
+      const url = new URL(route.request().url());
+      const nombre = url.searchParams.get("nombre");
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          resultados: nombre
+            ? [
+                {
+                  nombre: `Resultado ${nombre}`,
+                  pactivos: "PARACETAMOL",
+                  aineAnalysis: { status: "GREEN", matchedAines: [] },
+                },
+              ]
+            : [],
+        }),
+      });
+    });
+
+    await page.goto("/?q=ibuprofeno");
+    await expect(page.locator('input[type="text"]')).toHaveValue("ibuprofeno");
+    await expect(page.locator("[role='article']").first()).toContainText(
+      "Resultado ibuprofeno",
+    );
+
+    await page.fill('input[type="text"]', "paracetamol");
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\?q=paracetamol$/);
+    await expect(page.locator("[role='article']").first()).toContainText(
+      "Resultado paracetamol",
+    );
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\?q=ibuprofeno$/);
+    await expect(page.locator('input[type="text"]')).toHaveValue("ibuprofeno");
+    await expect(page.locator("[role='article']").first()).toContainText(
+      "Resultado ibuprofeno",
+    );
+
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\?q=/);
+    await expect(page.locator('input[type="text"]')).toHaveValue("");
+    await expect(page.locator("[role='article']")).toHaveCount(0);
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\?q=ibuprofeno$/);
+    await expect(page.locator('input[type="text"]')).toHaveValue("ibuprofeno");
+    await expect(page.locator("[role='article']").first()).toContainText(
+      "Resultado ibuprofeno",
+    );
+  });
 });
