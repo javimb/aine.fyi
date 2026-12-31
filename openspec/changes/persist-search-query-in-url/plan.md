@@ -336,7 +336,7 @@ Expected: all green.
 - Consumes: home route `/?q=<query>`, existing `/api/cima*` route mocking pattern, search input `input[type="text"]`, submit button, result `[role='article']`.
 - Produces: E2E tests for auto-run on direct URL load, URL update on submit, and browser back/forward behavior.
 
-- [ ] **Step 1: Add E2E tests in `e2e/exhaustive/search.spec.ts`**
+- [x] **Step 1: Add E2E tests in `e2e/exhaustive/search.spec.ts`**
 
 Add tests inside `test.describe("exhaustive", ...)` (note existing `beforeEach` goes to `/`; use `page.goto("/?q=...")` inside the direct-URL test to override):
 
@@ -402,7 +402,7 @@ Run: `mise exec node@22 -- npm run test:e2e:exhaustive -- --grep "search query i
 
 Expected: PASS (may require a production build per project Playwright config; use the project's documented E2E command).
 
-- [ ] **Step 2: Run relevant E2E project check**
+- [x] **Step 2: Run relevant E2E project check**
 
 Run the exhaustive search spec (fall back to the project's `npm run test:e2e:exhaustive` command if grep is not supported by the config):
 
@@ -412,7 +412,7 @@ mise exec node@22 -- npx playwright test e2e/exhaustive/search.spec.ts --project
 
 Expected: PASS.
 
-- [ ] **Commit:** `test(e2e): cover search URL persistence`
+- [x] **Commit:** `test(e2e): cover search URL persistence`
 
 ---
 
