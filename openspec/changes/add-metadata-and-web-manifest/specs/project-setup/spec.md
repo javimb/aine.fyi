@@ -8,13 +8,13 @@ The application SHALL set `metadataBase` to `https://aine.fyi` and emit canonica
 
 - **WHEN** the root layout generates metadata or the home page `/` renders
 - **THEN** `metadataBase` SHALL resolve to `https://aine.fyi`
-- **AND** the document head SHALL contain `<link rel="canonical" href="https://aine.fyi/">`
+- **AND** the document head SHALL contain `<link rel="canonical" href="https://aine.fyi">`
 
 #### Scenario: Robots and social tags are emitted
 
 - **WHEN** the home page `/` renders
 - **THEN** the head SHALL contain a robots meta with `index, follow`
-- **AND** Open Graph tags SHALL include `og:url` `https://aine.fyi/`, `og:type` `website`, `og:site_name` from `app.title`, and `og:image` `https://aine.fyi/og-image.png` with width 1200 and height 630
+- **AND** Open Graph tags SHALL include `og:url` `https://aine.fyi`, `og:type` `website`, `og:site_name` from `app.title`, and `og:image` `https://aine.fyi/og-image.png` with width 1200 and height 630
 - **AND** Twitter tags SHALL include `twitter:card` `summary_large_image` and `twitter:image` `https://aine.fyi/og-image.png`
 
 #### Scenario: Social preview image is served

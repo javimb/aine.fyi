@@ -25,7 +25,7 @@
 
 ## Review Focus
 
-- `metadataBase` resolves to `https://aine.fyi` (never localhost) and `/` emits canonical `https://aine.fyi/` plus robots `index, follow`.
+- `metadataBase` resolves to `https://aine.fyi` (never localhost) and `/` emits canonical `https://aine.fyi` plus robots `index, follow`.
 - Open Graph/Twitter tags use catalog-sourced title/description, absolute URLs (`https://aine.fyi/og-image.png`), and dimensions 1200×630.
 - `/manifest.webmanifest` is served as JSON and linked in the document head; declared icon paths exist with 192×192/512×512 PNG dimensions and committed bytes.
 - Existing favicon/icon links and existing E2E/visual tests are unaffected.
@@ -386,13 +386,13 @@ test.describe("site metadata and web manifest", () => {
     const href = (selector: string) =>
       page.locator(selector).first().getAttribute("href");
 
-    expect(await href('head link[rel="canonical"]')).toBe("https://aine.fyi/");
+    expect(await href('head link[rel="canonical"]')).toBe("https://aine.fyi");
     expect(await href('head link[rel="manifest"]')).toBe(
       "/manifest.webmanifest",
     );
     expect(await content('head meta[name="robots"]')).toBe("index, follow");
     expect(await content('head meta[property="og:url"]')).toBe(
-      "https://aine.fyi/",
+      "https://aine.fyi",
     );
     expect(await content('head meta[property="og:type"]')).toBe("website");
     expect(await content('head meta[property="og:site_name"]')).toBe(

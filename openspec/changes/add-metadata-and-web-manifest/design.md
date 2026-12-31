@@ -23,7 +23,7 @@
 
 ### D1: Metadata base, canonical, and robots
 
-Add `metadataBase: new URL("https://aine.fyi")`, `robots: { index: true, follow: true }`, and `alternates: { canonical: "/" }` in `generateMetadata()`. A constant origin matches the triage decision and avoids environment-dependent localhost URLs in production. `alternates.canonical` is required by the acceptance criterion "`/` emits canonical"; the "no alternates" note refers to locale/hreflang alternates, not the canonical link. Next resolves `/` against `metadataBase`, emitting `https://aine.fyi/`.
+Add `metadataBase: new URL("https://aine.fyi")`, `robots: { index: true, follow: true }`, and `alternates: { canonical: "/" }` in `generateMetadata()`. A constant origin matches the triage decision and avoids environment-dependent localhost URLs in production. `alternates.canonical` is required by the acceptance criterion "`/` emits canonical"; the "no alternates" note refers to locale/hreflang alternates, not the canonical link. Next resolves `/` against `metadataBase`; for the root path with no query, Next.js 16 serializes the origin `https://aine.fyi` (no trailing slash) unless `trailingSlash: true` is set, so tests assert the origin form.
 
 ### D2: Open Graph and Twitter metadata
 
@@ -98,7 +98,7 @@ The temp script must fail the task if `file`/PNG dimensions are not 192×192, 51
 - E2E (`e2e/exhaustive/metadata.spec.ts`, auto-discovered by smoke + exhaustive):
   - `GET /manifest.webmanifest` returns 200 with JSON containing expected fields and two icons with 192×192/512×512 sizes/types.
   - `GET /og-image.png`, `/icon-192.png`, `/icon-512.png` return 200 `image/png`, bytes equal the committed `public/` files, and PNG IHDR dimensions are 1200×630, 192×192, 512×512.
-  - `/` head contains canonical `https://aine.fyi/`, robots `index, follow`, `og:url` `https://aine.fyi/`, `og:type` `website`, `og:site_name`/`og:title` = `messages.app.title`, `og:description` = `messages.app.description`, `og:image` `https://aine.fyi/og-image.png` with width 1200/height 630, `twitter:card` `summary_large_image`, `twitter:image` `https://aine.fyi/og-image.png`, and manifest link `/manifest.webmanifest`; existing icon links remain.
+  - `/` head contains canonical `https://aine.fyi`, robots `index, follow`, `og:url` `https://aine.fyi`, `og:type` `website`, `og:site_name`/`og:title` = `messages.app.title`, `og:description` = `messages.app.description`, `og:image` `https://aine.fyi/og-image.png` with width 1200/height 630, `twitter:card` `summary_large_image`, `twitter:image` `https://aine.fyi/og-image.png`, and manifest link `/manifest.webmanifest`; existing icon links remain.
 
 ## Risks / Trade-offs
 
