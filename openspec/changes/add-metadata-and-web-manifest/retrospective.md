@@ -83,16 +83,16 @@ b2c9bf2 docs(metadata): add verification report
 
 ## 6. Promote candidates → long-term learning
 
-- 🔴 **When committing generated raster assets, verify rendered geometry/content (bbox, centering, rotation), not only file format and dimensions** → **Promote to AGENTS.md**
+- 📥 queued → [`openspec/learnings.md#verify-generated-image-geometry`](../../learnings.md#verify-generated-image-geometry) 🔴 **When committing generated raster assets, verify rendered geometry/content (bbox, centering, rotation), not only file format and dimensions** → **Promote to AGENTS.md**
 
   > **Why**: The plan-supplied generator normalized x/y independently and squashed the 1200×630 OG capsule (bbox 322×168, ~28° instead of 322×322 at −45°); `file` and IHDR checks passed, and only the final review's bbox measurement caught the user-facing defect (`6c6a8a1`).
   > **How to apply**: Whenever a task generates or commits an image asset (PNG/ICO/SVG raster), run an independent pixel/geometry check (e.g., white-shape bbox and centroid) or inspect the rendered image before committing, especially for non-square canvases; record the verification in the report.
 
-- 📌 **Expect Next.js 16 root metadata URLs (`canonical`, `og:url`) to render in origin form without a trailing slash** → **Promote to AGENTS.md**
+- 📥 queued → [`openspec/learnings.md#nextjs-root-metadata-url-normalization`](../../learnings.md#nextjs-root-metadata-url-normalization) 📌 **Expect Next.js 16 root metadata URLs (`canonical`, `og:url`) to render in origin form without a trailing slash** → **Promote to AGENTS.md**
 
   > **Why**: `metadataBase: new URL("https://aine.fyi")` plus `alternates.canonical: "/"` / `openGraph.url: "/"` emitted `https://aine.fyi` (not `https://aine.fyi/`), causing Task 2 to pause for a ruling and docs/test updates (`28e5f11`).
   > **How to apply**: When writing metadata specs or E2E assertions for the root route in this repo, assert the origin form `https://aine.fyi` (or set `trailingSlash: true` deliberately); keep unit `metadataBase`.toString() expectations aware of the trailing slash.
 
-- 📌 **Add `operations.apply.guidance` (Review risk / Review checklist) to `openspec/config.yaml`** → **Promote to config**
+- 📥 queued → [`openspec/learnings.md#config-apply-guidance-for-review-risk`](../../learnings.md#config-apply-guidance-for-review-risk) 📌 **Add `operations.apply.guidance` (Review risk / Review checklist) to `openspec/config.yaml`** → **Promote to config**
   > **Why**: `openspec instructions apply --json` returned no `operationGuidance`, so controllers had to reconstruct PR review-risk/checklist guidance from `config.context` and the schema template on every change; this will recur across the remaining batch changes.
   > **How to apply**: When preparing the next change in this repo, add `operations.apply.guidance` entries under `openspec/config.yaml` (review risk tier rule and checklist entries) so apply instructions and PR bodies carry them automatically.

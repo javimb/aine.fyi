@@ -5,6 +5,45 @@
 
 ## Pending
 
+<a id="verify-generated-image-geometry"></a>
+
+### verify-generated-image-geometry — When committing generated raster assets, verify rendered geometry/content (bbox, centering, rotation), not only file format and dimensions
+
+- **Status**: pending
+- **Severity**: 🔴
+- **Destination**: AGENTS.md
+- **Origins**: [add-metadata-and-web-manifest](changes/archive/2026-12-31-add-metadata-and-web-manifest/retrospective.md) (commit `625ed0d`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: The plan-supplied generator normalized x/y independently and squashed the 1200×630 OG capsule (bbox 322×168, ~28° instead of 322×322 at −45°); `file` and IHDR checks passed, and only the final review's bbox measurement caught the user-facing defect (`6c6a8a1`).
+> **How to apply**: Whenever a task generates or commits an image asset (PNG/ICO/SVG raster), run an independent pixel/geometry check (e.g., white-shape bbox and centroid) or inspect the rendered image before committing, especially for non-square canvases; record the verification in the report.
+
+<a id="nextjs-root-metadata-url-normalization"></a>
+
+### nextjs-root-metadata-url-normalization — Expect Next.js 16 root metadata URLs (`canonical`, `og:url`) to render in origin form without a trailing slash
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: AGENTS.md
+- **Origins**: [add-metadata-and-web-manifest](changes/archive/2026-12-31-add-metadata-and-web-manifest/retrospective.md) (commit `625ed0d`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: `metadataBase: new URL("https://aine.fyi")` plus `alternates.canonical: "/"` / `openGraph.url: "/"` emitted `https://aine.fyi` (not `https://aine.fyi/`), causing Task 2 to pause for a ruling and docs/test updates (`28e5f11`).
+> **How to apply**: When writing metadata specs or E2E assertions for the root route in this repo, assert the origin form `https://aine.fyi` (or set `trailingSlash: true` deliberately); keep unit `metadataBase`.toString() expectations aware of the trailing slash.
+
+<a id="config-apply-guidance-for-review-risk"></a>
+
+### config-apply-guidance-for-review-risk — Add `operations.apply.guidance` (Review risk / Review checklist) to `openspec/config.yaml`
+
+- **Status**: pending
+- **Severity**: 📌
+- **Destination**: config
+- **Origins**: [add-metadata-and-web-manifest](changes/archive/2026-12-31-add-metadata-and-web-manifest/retrospective.md) (commit `625ed0d`, PR pending)
+- **Occurrences**: 1
+
+> **Why**: `openspec instructions apply --json` returned no `operationGuidance`, so controllers had to reconstruct PR review-risk/checklist guidance from `config.context` and the schema template on every change; this will recur across the remaining batch changes.
+> **How to apply**: When preparing the next change in this repo, add `operations.apply.guidance` entries under `openspec/config.yaml` (review risk tier rule and checklist entries) so apply instructions and PR bodies carry them automatically.
+
 ## Resolved
 
 <a id="playwright-snapshots-update-all"></a>
