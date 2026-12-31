@@ -130,7 +130,7 @@ Expected: all tests pass; coverage stays at or above 80% line / 80% branch; type
 - Consumes: `npm run generate-aines` (`tsx scripts/generate-aine-classification.ts`), live AEMPS `prescripcion.zip`, live CIMA REST API.
 - Produces: regenerated `data/aine-classification.ts` with 3,410 entries and updated `lastUpdated`/README date marker (`2026-12-31`), verified deterministic on re-run.
 
-- [ ] **Step 1: Regenerate from live AEMPS + CIMA data**
+- [x] **Step 1: Regenerate from live AEMPS + CIMA data**
 
 Run (live network; may take several minutes — use a background/long timeout, not a unit-test mock):
 
@@ -148,11 +148,11 @@ Expected output/result:
 
 Verify with `mise exec node@22 -- npx tsx -e` importing `principioClassification` from `./data/aine-classification` that the map has 3,410 keys and the level counts match the generator log (also print `KETOROLACO`).
 
-- [ ] **Step 2: Verify deterministic regeneration**
+- [x] **Step 2: Verify deterministic regeneration**
 
 Record `shasum -a 256 data/aine-classification.ts README.md`, re-run `mise exec node@22 -- npm run generate-aines`, and confirm both hashes are unchanged with `git diff --exit-code data/aine-classification.ts README.md` (same day/date, same dataset). If external AEMPS/CIMA data drifted between runs, report the diff instead of hiding it.
 
-- [ ] **Step 3: Run tests and validators**
+- [x] **Step 3: Run tests and validators**
 
 Run:
 
@@ -166,7 +166,7 @@ openspec validate reduce-yellow-classifications-missing-atc --strict --json
 
 Expected: unit tests pass (coverage ≥80/80), lint/tsc exit 0 (pre-existing warning allowed), `openspec validate --all --json` all valid, strict change validation `issues: []`.
 
-- [ ] **Commit:** `chore(classification): regenerate data with CIMA ATC fallback`
+- [x] **Commit:** `chore(classification): regenerate data with CIMA ATC fallback`
 
 ---
 
