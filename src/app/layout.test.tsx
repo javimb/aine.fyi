@@ -101,4 +101,16 @@ describe("RootLayout", () => {
     const metadata = await generateMetadata();
     expect(metadata.openGraph?.title).toBe("¿Es un AINE?");
   });
+
+  it("generateMetadata declares project icon links", async () => {
+    const { generateMetadata } = await import("./layout");
+    const metadata = await generateMetadata();
+    expect(metadata.icons).toMatchObject({
+      icon: [
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/favicon.ico", sizes: "any" },
+      ],
+      shortcut: "/favicon.ico",
+    });
+  });
 });
