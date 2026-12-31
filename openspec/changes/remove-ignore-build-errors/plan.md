@@ -114,13 +114,13 @@ Expected: grep exits 0 (no `ignoreBuildErrors`); diff shows only `next.config.ts
 
 - No file changes beyond prior task plus verification/retrospective/learnings/archive artifacts created by the controller.
 
-- [ ] **Step 1: Push branch to remote**
+- [x] **Step 1: Push branch to remote**
 
 Run: `mise exec node@22 -- git push -u origin t3/issue-58`
 
 Expected: branch pushed, pre-push hooks (if any) pass.
 
-- [ ] **Step 2: Create pull request via `gh` CLI**
+- [x] **Step 2: Create pull request via `gh` CLI**
 
 Run: `gh pr create --base t3/issue-66 --head t3/issue-58 --title "chore(build): remove ignoreBuildErrors from next.config.ts" --body-file <generated PR body>`
 
