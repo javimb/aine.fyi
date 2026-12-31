@@ -232,7 +232,7 @@ Expected: all tests pass; typecheck and lint exit 0 (pre-existing warnings allow
 - Consumes: Next.js server component `searchParams: Promise<{ q?: string | string[] }>` (optional for direct rendering/tests).
 - Produces: `Home` passes `initialQuery` (first non-empty string `q` value, trimmed) to `<SearchBar initialQuery={...} />`.
 
-- [ ] **Step 1: Write failing page tests in `src/app/page.test.tsx`**
+- [x] **Step 1: Write failing page tests in `src/app/page.test.tsx`**
 
 Update the `SearchBar` mock to forward `initialQuery` into a data attribute so tests can assert it:
 
@@ -284,7 +284,7 @@ Run: `mise exec node@22 -- npx vitest run src/app/page.test.tsx`
 
 Expected: FAIL — `Home` ignores `searchParams` / does not pass `initialQuery`.
 
-- [ ] **Step 2: Implement searchParams handling in `src/app/page.tsx`**
+- [x] **Step 2: Implement searchParams handling in `src/app/page.tsx`**
 
 Define optional props:
 
@@ -309,7 +309,7 @@ Run: `mise exec node@22 -- npx vitest run src/app/page.test.tsx`
 
 Expected: PASS.
 
-- [ ] **Step 3: Run full unit suite, typecheck, and lint**
+- [x] **Step 3: Run full unit suite, typecheck, and lint**
 
 Run:
 
@@ -321,7 +321,7 @@ mise exec node@22 -- npm run lint
 
 Expected: all green.
 
-- [ ] **Commit:** `feat(search): restore initial query from page URL`
+- [x] **Commit:** `feat(search): restore initial query from page URL`
 
 ---
 
