@@ -222,15 +222,18 @@ The project SHALL have Playwright installed and configured with a `playwright.co
 
 #### Scenario: Running Playwright exhaustive tests
 
-- **WHEN** `npx playwright test --project=exhaustive` is executed
-- **THEN** Playwright SHALL run the exhaustive test project with parallel workers
+- **WHEN** `npm run test:e2e:exhaustive` is executed
+- **THEN** Playwright SHALL run the exhaustive test project with default parallel workers locally when `CI` is unset and with 1 worker in CI
+
+#### Scenario: CI runs exhaustive project serially
+
+- **WHEN** the `e2e` CI job runs `npm run test:e2e:exhaustive` with `CI` set
+- **THEN** the `exhaustive` project SHALL use exactly 1 worker and the config SHALL document the shared production server on the shared `ubuntu-latest` runner
 
 #### Scenario: Production server used when CI or PW_PROD_SERVER is set
 
 - **WHEN** `CI` or `PW_PROD_SERVER` is set
 - **THEN** Playwright SHALL start the production Next.js server with `reuseExistingServer` disabled
-
----
 
 ### Requirement: Test script entries in package.json
 
@@ -376,17 +379,22 @@ The project SHALL include Playwright exhaustive E2E tests in an `e2e/exhaustive/
 
 ### Requirement: Playwright project configuration
 
-The Playwright configuration SHALL define four projects: `smoke` (serial, single worker, 30-second timeout, fast-fail gate), `exhaustive` (parallel, multiple workers, comprehensive), `visual` (serial, single worker, fixed viewport, screenshot regression assertions), and `a11y` (serial, single worker, fake-camera media permissions/args, axe-core accessibility audits). In CI, smoke and exhaustive SHALL run sequentially in the same job with smoke first as a fast-fail gate, followed by the visual project and then the `a11y` project in the same `e2e` job. The `smoke` and `exhaustive` projects SHALL ignore the visual and a11y test directories.
+The Playwright configuration SHALL define four projects: `smoke` (serial, 1 worker, 30s timeout, fast-fail), `exhaustive` (default parallel workers locally, explicit 1 worker in CI, comprehensive), `visual` (serial, 1 worker, fixed viewport, screenshot assertions), and `a11y` (serial, 1 worker, fake-camera permissions/args, axe-core audits). CI SHALL run smoke, exhaustive, visual, then `a11y` sequentially in the `e2e` job; `smoke` and `exhaustive` SHALL ignore visual and a11y test directories.
 
 #### Scenario: Smoke project runs serially
 
 - **WHEN** Playwright is run with the `--project=smoke` flag
 - **THEN** tests SHALL run serially with a single worker and a 30-second timeout
 
+#### Scenario: Exhaustive project concurrency is explicit
+
+- **WHEN** the Playwright configuration is read
+- **THEN** the `exhaustive` project SHALL declare `workers: process.env.CI ? 1 : undefined` with a comment explaining the shared production-server constraint
+
 #### Scenario: Exhaustive project runs in parallel
 
 - **WHEN** Playwright is run with the `--project=exhaustive` flag
-- **THEN** tests SHALL run with multiple workers for parallel execution
+- **THEN** tests SHALL run with multiple workers locally when `CI` is unset and with a single worker when `CI` is set
 
 #### Scenario: Visual project runs serially
 
