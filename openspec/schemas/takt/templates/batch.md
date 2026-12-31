@@ -10,17 +10,17 @@
 
 ## Manifest
 
-| Name                | Source ref   | Depends on         | Base branch | Status  | PR  |
-| ------------------- | ------------ | ------------------ | ----------- | ------- | --- |
-| `<kebab-case-name>` | <source ref> | <change name or —> | `<branch>`  | pending | —   |
+| Name | Source ref | Depends on | Base branch | Status | PR |
+| ---- | ---------- | ---------- | ----------- | ------ | -- |
+| `<kebab-case-name>` | <source ref> | <change name or —> | `<branch>` | pending | — |
 
 Status values: `pending`, `in-progress`, `completed`, `blocked`, `skipped`.
 
 ## Decisions
 
-| #   | Change | Decision           | Rationale | Alternatives considered | Impact / reversibility     | Location         | Risk |
-| --- | ------ | ------------------ | --------- | ----------------------- | -------------------------- | ---------------- | ---- |
-| 1   | batch  | <what was decided> | <why>     | <other options weighed> | <impact and reversibility> | <change/PR/file> | low  |
+| # | Change | Decision | Rationale | Alternatives considered | Impact / reversibility | Location | Risk |
+| - | ------ | -------- | --------- | ---------------------- | ---------------------- | -------- | ---- |
+| 1 | batch | <what was decided> | <why> | <other options weighed> | <impact and reversibility> | <change/PR/file> | low |
 
 Risk flags: `low` or `high` (high-impact calls must be easy to spot).
 
